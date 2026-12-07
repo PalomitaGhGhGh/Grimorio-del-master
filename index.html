@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grimorio del Master</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1316">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e1316'/%3E%3Cpolygon points='50,10 87,31 87,69 50,90 13,69 13,31' fill='%231f6a5d' stroke='%23d3a94c' stroke-width='5' stroke-linejoin='round'/%3E%3Ctext x='50' y='52' font-size='30' text-anchor='middle' dominant-baseline='central' fill='%23f3d98a' font-family='Georgia,serif' font-weight='bold'%3E20%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230e1316'/%3E%3Cpolygon points='50,10 87,31 87,69 50,90 13,69 13,31' fill='%231f6a5d' stroke='%23d3a94c' stroke-width='5' stroke-linejoin='round'/%3E%3Ctext x='50' y='52' font-size='30' text-anchor='middle' dominant-baseline='central' fill='%23f3d98a' font-family='Georgia,serif' font-weight='bold'%3E20%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -2403,6 +2406,14 @@ R3.rd.render(R3.sc,R3.cam);if(live)requestAnimationFrame(tick);else R3.run=false
 function paintRes(){const a=$('rt'),b=$('lg');if(!a)return;a.innerHTML=LAST?`<div class="big ${LAST.cls}">${LAST.t}</div>`:'<div class="sub">Tocca un dado per tirarlo</div>';b.innerHTML=LOG.map(l=>`<span>${esc(l)}</span>`).join('')}
 addEventListener('resize',()=>{if(tab==='dice'&&R3&&$('stage')){size3d();R3.rd.render(R3.sc,R3.cam)}});
 applyTheme();r();
+</script>
+<script>
+// Installazione come app (PWA)
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.dispatchEvent(new Event('installabile'))});
+function installaApp(){if(installPrompt){installPrompt.prompt();installPrompt=null;return true}return false}
+function appInstallata(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
