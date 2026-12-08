@@ -200,10 +200,20 @@ header{padding:12px 14px 6px;gap:8px}.hbrand{flex:1 1 auto;gap:8px}.hbrand>div{m
 .fxd{margin-top:8px}.fxp{margin-top:8px}.fxp label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
 .fxr{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px}.fxr b{display:block}.fxr small{display:block;color:var(--mute)}.fxr span{display:block;font-size:14px;opacity:.92;margin-top:2px}
 .rm div{white-space:pre-line}
+.ver{font:600 10px/1 "Alegreya Sans",system-ui,sans-serif;color:var(--mute);background:#00000040;border:1px solid #7b5b3b88;border-radius:9px;padding:2px 4px;min-height:0;box-shadow:none;position:relative;flex:none}
+.ver::after{content:'';position:absolute;inset:-10px -6px}
+.ver.new{color:#1f140e;background:var(--gold);border-color:var(--gold)}
+header .subrow{display:flex;align-items:center;gap:4px;min-width:0;font-size:10.5px}@media(max-width:380px){header .subrow{font-size:9px}header .subrow .ver{font-size:9px;padding:2px 3px}}.subrow .st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.verh{margin:-4px 0 10px;font-size:12px;z-index:1}
+.hset{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2}
+.dlg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#000b}
+.dlg .box{width:min(100%,420px);max-height:86svh;overflow:auto;position:relative}
+.dlg h2{margin:0 0 8px}.dlg .row{margin-top:10px}.dlg p{margin:6px 0}
+.dh{margin:14px 0 2px;font:700 19px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
 </style>
 </head>
 <body>
-<header><div class="hbrand"><span class="logo" role="img" aria-label="Grimorio del Master"></span><div><h1>Grimorio del Master</h1><div class="sub">Il tuo schermo del Dungeon Master</div></div></div><div class="row"><button onclick="setTab('home')" aria-label="Menu principale">🪧</button><button onclick="theme()" aria-label="Cambia tema">◐</button></div></header>
+<header><div class="hbrand"><span class="logo" role="img" aria-label="Grimorio del Master"></span><div><h1>Grimorio del Master</h1><div class="sub subrow"><span class="st">Il tuo schermo del Dungeon Master</span><button class="ver" onclick="checkVersion()" aria-label="Versione dell’app: tocca per controllare gli aggiornamenti"></button></div></div></div><div class="row"><button onclick="setTab('home')" aria-label="Menu principale">🪧</button><button onclick="theme()" aria-label="Cambia tema">◐</button></div></header>
 <main id="main"></main>
 <nav>
 <button data-t="combat" onclick="setTab('combat')"><span>⚔</span>Scontro</button>
@@ -215,6 +225,7 @@ header{padding:12px 14px 6px;gap:8px}.hbrand{flex:1 1 auto;gap:8px}.hbrand>div{m
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='grimorio-master-v1';
+const APP_VERSION='1.0.0';
 const CONDS=['Accecato','Affascinato','Spaventato','Afferrato','Avvelenato','Prono','Stordito','Paralizzato','Invisibile','Concentrato'];
 let S={round:1,turn:0,th:'',cs:[],pcs:[],lib:[
 {id:'a1',n:'Goblin',hp:7,ac:15,note:'Attacco furtivo: si nasconde come azione bonus.'},
@@ -2228,7 +2239,7 @@ document.documentElement.style.setProperty('--hb',"url('"+HOMEBG+"')");{const b=
 document.documentElement.style.setProperty('--logo',"url('img/logo.webp')");
 document.documentElement.style.setProperty('--logosm',"url('img/logo-piccolo.webp')");
 function vHome(){const B=[['combat','Combattimento',205,800,865,972],['pcs','Party',228,975,872,1130],['lib','Ricerca',226,1132,868,1285],['dice','Dadi',226,1295,868,1440],['notes','Appunti',232,1455,875,1598]];
-return `<section class="home" style="--hb:url('${HOMEBG}')"><div class="hbl"></div><div class="hlogo" role="img" aria-label="Grimorio del Master"></div><h1 class="ht">Grimorio del Master</h1><div class="hwrap"><div class="hpic">${B.map(([t,l,x0,y0,x1,y1])=>`<button class="hit" aria-label="${l}" onclick="setTab('${t}')" style="left:${(x0/10.8).toFixed(1)}%;top:${((y0-540)/12.61).toFixed(1)}%;width:${((x1-x0)/10.8).toFixed(1)}%;height:${((y1-y0)/12.61).toFixed(1)}%"></button>`).join('')}</div></div></section>`}
+return `<section class="home" style="--hb:url('${HOMEBG}')"><div class="hbl"></div><div class="hlogo" role="img" aria-label="Grimorio del Master"></div><h1 class="ht">Grimorio del Master</h1><button class="ver verh" onclick="checkVersion()" aria-label="Versione dell’app: tocca per controllare gli aggiornamenti">v${APP_VERSION}</button><div class="hwrap"><div class="hpic">${B.map(([t,l,x0,y0,x1,y1])=>`<button class="hit" aria-label="${l}" onclick="setTab('${t}')" style="left:${(x0/10.8).toFixed(1)}%;top:${((y0-540)/12.61).toFixed(1)}%;width:${((x1-x0)/10.8).toFixed(1)}%;height:${((y1-y0)/12.61).toFixed(1)}%"></button>`).join('')}</div></div><button class="hset" onclick="openSettings()">⚙ Impostazioni</button></section>`}
 function eqSync(p){const c=eqc(p);if(c.hasAc)p.ac=c.ac}
 function eqA(id){const p=P_(id),[g,i]=$('eqs-'+id).value.split(':');p.eq.push({id:uid(),g,i:+i,b:g==='m'?0:+$('eqb-'+id).value,on:1});eqSync(p);OPEN=id;save();r()}
 function eqT(id,e,c){const p=P_(id);p.eq.find(z=>z.id===e).on=c?1:0;eqSync(p);OPEN=id;save();r()}
@@ -2405,6 +2416,51 @@ o.g.position.y=Math.abs(Math.sin(t*Math.PI*3))*(1-t)*1.2});
 R3.rd.render(R3.sc,R3.cam);if(live)requestAnimationFrame(tick);else R3.run=false}
 function paintRes(){const a=$('rt'),b=$('lg');if(!a)return;a.innerHTML=LAST?`<div class="big ${LAST.cls}">${LAST.t}</div>`:'<div class="sub">Tocca un dado per tirarlo</div>';b.innerHTML=LOG.map(l=>`<span>${esc(l)}</span>`).join('')}
 addEventListener('resize',()=>{if(tab==='dice'&&R3&&$('stage')){size3d();R3.rd.render(R3.sc,R3.cam)}});
+/* Versione, impostazioni, backup dei dati e installazione */
+const vNum=v=>String(v).split('.').map(n=>parseInt(n,10)||0);
+const vNewer=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<3;i++){if((y[i]||0)!==(x[i]||0))return(y[i]||0)>(x[i]||0)}return false};
+function setVerLabels(){document.querySelectorAll('.ver').forEach(b=>{if(!b.textContent)b.textContent='v'+APP_VERSION})}
+let DLGF=null,PENDING=null;
+function dlgKey(e){if(e.key==='Escape')closeDlg()}
+function closeDlg(){const d=$('dlg');if(d)d.remove();document.removeEventListener('keydown',dlgKey);if(DLGF&&DLGF.focus)try{DLGF.focus()}catch(e){}DLGF=null}
+function openDlg(title,html){const f=document.activeElement;closeDlg();DLGF=f;const d=document.createElement('div');d.id='dlg';d.className='dlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','dlgt');
+d.innerHTML=`<div class="card box" tabindex="-1"><h2 id="dlgt">${esc(title)}</h2>${html}</div>`;
+d.addEventListener('click',e=>{if(e.target===d)closeDlg()});document.body.appendChild(d);document.addEventListener('keydown',dlgKey);(d.querySelector('button')||d.querySelector('.box')).focus()}
+async function checkVersion(){let j;
+try{const res=await fetch('version.json',{cache:'no-store'});if(!res.ok)throw new Error('http');j=await res.json()}
+catch(e){openDlg('Controllo non riuscito','<p>Non riesco a leggere version.json. Controlla la connessione e riprova.</p><div class="row"><button class="pri" onclick="closeDlg()">Chiudi</button></div>');return}
+const nv=String((j&&j.version)||'');
+if(!/^\d+\.\d+\.\d+$/.test(nv)){openDlg('Controllo non riuscito','<p>Il file version.json non contiene una versione valida.</p><div class="row"><button class="pri" onclick="closeDlg()">Chiudi</button></div>');return}
+const nw=vNewer(APP_VERSION,nv);document.querySelectorAll('.ver').forEach(b=>b.classList.toggle('new',nw));
+if(nw)openDlg('Nuova versione disponibile',`<p>È disponibile la versione <b>v${esc(nv)}</b> (tu hai la v${esc(APP_VERSION)}).</p><div class="row"><button class="pri" onclick="location.reload()">Aggiorna</button><button onclick="closeDlg()">Più tardi</button></div>`);
+else openDlg('App aggiornata',`<p>Hai già l’ultima versione (v${esc(APP_VERSION)}).</p><div class="row"><button class="pri" onclick="closeDlg()">Chiudi</button></div>`)}
+function dmsgSet(t,c){const e=$('dmsg');if(e)e.innerHTML=t?`<div class="dmsg ${c||'i'}">${esc(t)}</div>`:''}
+function openSettings(){const inst=!appInstallata();
+openDlg('Impostazioni',`<div class="sub">Versione v${esc(APP_VERSION)}</div>
+<h3 class="dh">Dati</h3><p class="sub">Salva una copia di party, scontro, archivio e note in un file, oppure ripristinala da un file.</p>
+<div class="row"><button onclick="exportData()">Esporta dati</button><button onclick="$('impf').click()">Importa dati</button></div>
+<input id="impf" type="file" accept=".json,application/json" hidden onchange="importData(this)">
+<div id="dmsg"></div>
+${inst?`<h3 class="dh">App</h3><div class="row"><button id="instb" onclick="doInstall()">Installa app</button></div><div id="insth"></div>`:''}
+<div class="row"><button class="pri" onclick="closeDlg()">Chiudi</button></div>`)}
+function exportData(){const d=new Date(),q=n=>String(n).padStart(2,'0'),name=`grimorio-backup-${d.getFullYear()}-${q(d.getMonth()+1)}-${q(d.getDate())}.json`;
+const url=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');
+a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);dmsgSet('Esportato: '+name)}
+function checkBackup(o){if(!o||typeof o!=='object'||Array.isArray(o))return'Il file non contiene dati del Grimorio.';
+const K=['pcs','cs','lib','notes'];if(!K.some(k=>k in o))return'Il file non sembra un backup del Grimorio: mancano party, scontro, archivio e note.';
+for(const k of K)if(k in o&&!Array.isArray(o[k]))return'Il campo «'+k+'» del file non è valido.';
+for(const k of['round','turn'])if(k in o&&typeof o[k]!=='number')return'Il campo «'+k+'» del file non è valido.';return''}
+function importData(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const fr=new FileReader();
+fr.onerror=()=>dmsgSet('Non riesco a leggere il file.','v');
+fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(e){dmsgSet('Il file non è un JSON valido.','v');return}
+const err=checkBackup(o);if(err){dmsgSet(err,'v');return}
+PENDING=JSON.stringify(o);const n=a=>Array.isArray(a)?a.length:0;
+openDlg('Importare i dati?',`<p>I dati attuali verranno <b>sostituiti</b> da quelli del file «${esc(f.name)}» (${n(o.pcs)} personaggi, ${n(o.notes)} note, ${n(o.lib)} creature in archivio). L’operazione non si può annullare.</p><div class="row"><button class="dmg" onclick="confirmImport()">Sovrascrivi e ricarica</button><button class="pri" onclick="PENDING=null;openSettings()">Annulla</button></div>`)};
+fr.readAsText(f)}
+function confirmImport(){if(!PENDING)return;try{localStorage.setItem(KEY,PENDING)}catch(e){openDlg('Importazione non riuscita','<p>Non riesco a scrivere i dati nel browser (memoria piena o bloccata). I dati attuali sono rimasti com’erano.</p><div class="row"><button class="pri" onclick="closeDlg()">Chiudi</button></div>');return}PENDING=null;location.reload()}
+function doInstall(){if(installaApp())return;const e=$('insth');if(e)e.innerHTML='<div class="dmsg i"><b>iPhone (Safari):</b> Condividi → Aggiungi alla schermata Home.<br><b>Android o PC:</b> menu del browser → Installa app.</div>'}
+addEventListener('appinstalled',()=>{const b=$('instb');if(b)b.hidden=true});
+setVerLabels();
 applyTheme();r();
 </script>
 <script>
