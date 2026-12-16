@@ -231,7 +231,7 @@ header .subrow{display:flex;align-items:center;gap:4px;min-width:0;font-size:10.
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='grimorio-master-v1';
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.4.0';
 const CONDS=['Accecato','Affascinato','Spaventato','Afferrato','Avvelenato','Prono','Stordito','Paralizzato','Invisibile','Concentrato'];
 let S={round:1,turn:0,th:'',cs:[],pcs:[],lib:[
 {id:'a1',n:'Goblin',hp:7,ac:15,note:'Attacco furtivo: si nasconde come azione bonus.'},
@@ -626,7 +626,300 @@ Arresto del tempo|Time Stop|9|I|1d4 + 1 turni extra per te
 Trasformazione pura|True Polymorph|9|Ch1|Trasforma una creatura o un oggetto (permanente dopo 1 ora)
 Vera resurrezione|True Resurrection|9|I|Resuscita senza corpo se morta da meno di 200 anni
 Incubo|Weird|9|Cm1|TS SAG: spaventato e 4d10 psichici a turno
-Desiderio|Wish|9|I|Replica un incantesimo fino all’8° livello o altro effetto`;
+Desiderio|Wish|9|I|Replica un incantesimo fino all’8° livello o altro effetto
+Abbraccio entropico||1|m1|Reazione: prova con vantaggio o svantaggio. Il Vuoto potenzia danni o cure. +1d4 per livello slot sopra il 1° (a danni o cure del tocco)
+Aculeo mentale|Mind Spike|2|Ch1|Ferisce la mente e permette di seguire il bersaglio. TS SAG. 3d8 psichico. Danni a metà se riesce. +1d8 per livello slot sopra il 2° (danni)
+Agguato ferino|Feral Ambush|2|m1|Assumi forma selvatica e diventi invisibile.
+Alba|Dawn|5|Cm1|Una colonna mobile di luce solare brucia le creature. TS COS. 4d10 radioso. Danni a metà se riesce.
+Albero della vita||8|m1|Assumi una forma arborea che potenzia le cure.
+Allontanamento protettivo||1|I|Un impulso di forza dimezza la velocità e limita le azioni. TS COS. 2d4 forza. +2d4 per livello slot sopra il 1° (danni)
+Amici per la pelle|Fast Friends|3|Ch1|Ammalia una creatura per farle compiere servizi. TS SAG. Per ogni livello di slot oltre il 3°, +1 bersaglio.
+Amplificare gravità||1|r1|L’aumento di gravità comprime e rallenta. TS COS. 2d8 forza. +1d8 per livello slot sopra il 1° (danni)
+Anatema elementale|Elemental Bane|4|Cm1|Rimuove la resistenza a un elemento e infligge danni aggiuntivi di quel tipo. TS COS. Per ogni livello di slot oltre il 4°, +1 bersaglio.
+Anello di fulmini||8|Cm10|Un anello elettrico circonda il tuo corpo e genera scariche. TS COS o DES. Danno base: 3d6. Danni a metà se riesce.
+Apoteosi||9|m1|Assumi una forma angelica spettrale capace di volare.
+Appassire e fiorire|Wither and Bloom|2|I|Drena energia nella zona e permette a un alleato di spendere un Dado Vita. TS COS. 3d6 necrotico. +1d6 per livello slot sopra il 2° (danni e +1 Dado Vita spendibile)
+Appoggio incerto||2|Cm1|Ostacoli illusori compromettono l’equilibrio di tre creature. TS INT.
+Arma sacra|Holy Weapon|5|Ch1|Potenzia un’arma con luce radiosa che puoi far esplodere (sagoma dell’esplosione). TS COS.
+Armatura della morte|Armor of Death|2|h1|Favorisce i TS contro morte e ferisce chi attacca in mischia.
+Assorbire elementi|Absorb Elements|1|r1|Reazione: danno elementale subito. Resisti al danno elementale subito e potenzi il prossimo colpo in mischia. +1d6 per livello slot sopra il 1° (danni)
+Aura di elusione||7|Cm1|Favorisce i TS di Destrezza e attenua i danni evitabili. TS DES.
+Bagliore stellare|Starry Wisp|0|I|Una scintilla rivela il bersaglio con luce tenue. Attacco a distanza con incantesimo. 1d8 radioso. Al 5°, 11° e 17° livello del personaggio, +1d8 danni per soglia (dal 5° scala col livello)
+Bolla d’aria|Air Bubble|2|h24|Avvolge la testa in una bolla d’aria respirabile. Per ogni livello di slot oltre il 2°, +2 bolle.
+Boschetto druidico|Druid Grove|6|h24|Protegge un boschetto con ostacoli e guardiani naturali (lato da 9 a 27 m).
+Calderone ribollente di Tasha|Tasha’s Bubbling Cauldron|6|m10|Un calderone magico produce pozioni temporanee.
+Camminare nel vento|Wind Walk|6|h8|Trasforma il gruppo in nubi velocissime.
+Canto funebre||6|Cm1|Impedisce alle creature interessate di recuperare PF. TS COS.
+Catapulta|Catapult|1|I|Scaglia un oggetto in linea retta contro un ostacolo. TS DES. 3d8 contundente. +1d8 per livello slot sopra il 1° (danni e circa 2,3 kg di peso massimo aggiuntivo)
+Catene di ghiaccio||1|I|Catene gelide dimezzano la velocità. TS DES. 1d10 freddo. +1d10 per livello slot sopra il 1° (danni)
+Cerimonia|Ceremony|1|I|Celebra un rito sacro con benefici legati all’occasione.
+Charme sui mostri|Charm Monster|4|h1|Rende amichevole una creatura. TS SAG. Per ogni livello di slot oltre il 4°, +1 bersaglio.
+Codificare pensieri|Encode Thoughts|0|h8|Estrai un pensiero sotto forma di filamento leggibile.
+Colpo azzurro||1|r1|Fino a due raggi rallentano i bersagli colpiti. Attacco a distanza con incantesimo. 2d6 forza. +1d6 per livello slot sopra il 1° (danni)
+Colpo del Flagello||1|m1|Azione bonus: subito dopo un colpo. Il colpo aggiunge danni necrotici e può debilitare. TS COS. 2d6 necrotico. +1d6 per livello slot sopra il 1° (danni)
+Colpo del vento d’acciaio|Steel Wind Strike|5|I|Attacca fino a cinque creature e teletrasportati accanto a una di esse. Attacco da mischia con incantesimo. 6d10 forza.
+Colpo dello zefiro|Zephyr Strike|1|Cm1|Un rapido movimento evita attacchi di opportunità e potenzia un attacco.
+Colpo di tuono|Thunderclap|0|I|Un boato colpisce le creature vicine. TS COS. 1d6 tuono. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Colpo drenante||3|I|Azione bonus: subito dopo un colpo. Il colpo infligge danni necrotici e ti cura di 3d4 PF. 3d8 necrotico. +1d8 per livello slot sopra il 3° (danni e +1d4 PF recuperati)
+Colpo infernale||1|I|Balzi fino a 9 m e bruci chi si trova intorno all’atterraggio. TS DES. 2d6 fuoco. +1d6 per livello slot sopra il 1° (danni)
+Colpo runico||1|I|Azione bonus: subito dopo un colpo. Il colpo infligge danni necrotici aggiuntivi, maggiori contro i celestiali. 2d8 necrotico. +1d8 per livello slot sopra il 1° (danni)
+Coltello di ghiaccio|Ice Knife|1|I|Un proiettile perforante esplode in schegge gelide. Attacco a distanza con incantesimo. TS DES. Danni: 1d10 perforanti sul colpo e 2d6 da freddo nell’esplosione. +1d6 per livello slot sopra il 1° (da freddo)
+Combustione||6|m1|Ottieni immunità al fuoco e vantaggio agli attacchi con incantesimi.
+Congelamento|Frostbite|0|I|Il gelo penalizza il successivo attacco con arma. TS COS. 1d6 freddo. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Conoscenza presa in prestito|Borrowed Knowledge|2|h1|Concede temporaneamente competenza in un’abilità.
+Consacrazione||2|Cm1|Consacra il terreno e ferisce i bersagli scelti. 1d8 radioso.
+Consumare anima||1|I|Sottrae energia vitale e la converte in PF temporanei. TS COS. 4d4 forza. +1d4 per livello slot sopra il 1° (danni)
+Contraccolpo||4|I|Reazione: danno subito. Riduce il danno subito e può ritorcerlo contro l’aggressore. TS COS. Danni a metà se riesce. +1d6 per livello slot sopra il 4° (alla riduzione e ai danni da forza)
+Controllare fiamme|Control Flames|0|S|Durata: Istantanea o 1 ora. Modella, espande o spegne una fiamma non magica.
+Controllare venti|Control Winds|5|Ch1|Governa correnti d’aria in una zona. TS FOR.
+Convoca aberrazione|Summon Aberration|4|Ch1|Evoca uno spirito aberrante con capacità a scelta. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca bestia|Summon Beast|2|Ch1|Evoca una bestia terrestre, aerea o acquatica. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca celestiale|Summon Celestial|5|Ch1|Evoca un celestiale combattente o protettore. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca costrutto|Summon Construct|4|Ch1|Evoca un costrutto da battaglia. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca demone superiore|Summon Greater Demon|4|Ch1|Richiama un demone potente che può sottrarsi al controllo. TS CAR. Per ogni livello di slot oltre il 4°, +1 al grado di sfida massimo.
+Convoca demoni minori|Summon Lesser Demons|3|Ch1|Richiama demoni minori ostili e imprevedibili. 6°–7° raddoppia i demoni, 8°–9° li triplica.
+Convoca dinosauro||6|Ch1|Evoca lo spirito di un dinosauro primordiale. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca drago||5|Ch1|Evoca un drago alleato con soffio elementale. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca elementale|Summon Elemental|4|Ch1|Evoca uno spirito di aria, acqua, fuoco o terra. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca folletto|Summon Fey|3|Ch1|Evoca uno spirito fatato capace di teletrasportarsi. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca immondo|Summon Fiend|6|Ch1|Evoca un immondo alleato. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca non morto|Summon Undead|3|Ch1|Evoca uno spirito non morto. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca pianta||5|Ch1|Evoca lo spirito di una pianta animata. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca progenie d’ombra|Summon Shadowspawn|3|Ch1|Evoca un’entità d’ombra che incute paura. Usa il livello dello slot per le statistiche della creatura evocata.
+Convoca spirito draconico|Summon Draconic Spirit|5|Ch1|Evoca uno spirito draconico e condivide una sua resistenza. TS DES. Usa il livello dello slot per le statistiche della creatura evocata.
+Corona di stelle|Crown of Stars|7|h1|Sette stelle orbitanti possono essere scagliate contro i nemici. Attacco a distanza con incantesimo. 4d12 radioso. Per ogni livello di slot oltre il 7°, +2 stelle.
+Corpo di ferro||8|Ch1|Trasforma un alleato in metallo vivente e ne arresta l’indebolimento.
+Corriere rapido di Galder|Galder’s Speedy Courier|4|m10|Un corriere elementale consegna oggetti a distanza. Con uno slot di 8° puoi effettuare una consegna su un altro piano.
+Coscienza frammentata||7|Cm1|Visioni di futuri incompatibili disorientano la vittima. TS INT. 12d10 psichico.
+Creare falò|Create Bonfire|0|Cm1|Accende un falò magico sotto le creature. TS DES. 1d8 fuoco. Al 5°, 11° e 17° livello del personaggio, +1d8 danni per soglia (dal 5° scala col livello)
+Creare magen|Create Magen|7|I|Dà vita a un servitore artificiale.
+Creare omuncolo|Create Homunculus|6|I|Crea un piccolo servitore legato alla tua mente.
+Creare timone di spelljamming|Create Spelljamming Helm|5|I|Trasforma una seduta in un timone per la navigazione magica.
+Danza macabra|Danse Macabre|5|Ch1|Anima temporaneamente fino a cinque cadaveri potenziati. Per ogni livello di slot oltre il 5°, +2 cadaveri.
+Dardo del caos|Chaos Bolt|1|I|Un proiettile di energia variabile può rimbalzare su altri nemici. Attacco a distanza con incantesimo. Danni: 2d8 + 1d6. +1d6 per livello slot sopra il 1° (danni)
+Dardo incantato di Jim|Jim’s Magic Missile|1|I|Proiettili magici con attacchi separati rischiano di ritorcersi contro di te. Attacco a distanza con incantesimo. 2d4 forza. Per ogni livello di slot oltre il 1°, +1 dardo.
+Debilitazione|Enervation|5|Cm1|Un legame oscuro risucchia la vitalità del bersaglio. TS DES. 6d8 necrotico. +1d8 per livello slot sopra il 5° (danni iniziali)
+Deflagrazione purulenta||4|m1|Un getto di miasmi investe una fascia larga 3 m. TS COS. Danno base: 4d10. +1d10 per livello slot sopra il 4° (danni iniziali)
+Detonazione||9|I|Un seme esplode dentro il bersaglio per 10d10 danni da fuoco e propaga una seconda esplosione attorno a lui. TS COS o DES.
+Devastare||7|I|Soffi ceneri ardenti lungo una fascia larga 3 m. TS DES. 12d6 fuoco. Danni a metà se riesce.
+Devastazione temporale||9|I|Invecchia drasticamente la vittima e ne riduce la vita residua. TS COS. 10d12 necrotico. Danni a metà se riesce.
+Deviazione temporale|Temporal Shunt|5|r1|Reazione: attacco o lancio visibile. Sposta temporaneamente nel futuro chi sta attaccando o lanciando magia. TS SAG. Per ogni livello di slot oltre il 5°, +1 bersaglio.
+Diavolo di polvere|Dust Devil|2|Cm1|Un vortice mobile solleva polvere e respinge le creature. TS FOR. 1d8 contundente. +1d8 per livello slot sopra il 2° (danni)
+Dilatazione temporale||4|I|Reazione: danno entro 18 m. Riduce il danno immediato di 4d8 e distribuisce la perdita di PF nel tempo.
+Discorso motivazionale|Motivational Speech|3|h1|Ispira gli ascoltatori e conferisce PF temporanei. Per ogni livello di slot oltre il 3°, +5 PF temporanei.
+Disperdere|Scatter|6|I|Teletrasporta fino a cinque creature in posizioni diverse. TS SAG.
+Dispetto di Nathair|Nathair’s Mischief|2|Cm1|Magia fatata produce effetti imprevedibili nell’area. TS DES o SAG.
+Distanza distorta||4|Cm10|Distorce lo spazio apparente modificando il movimento delle creature. TS INT.
+Distorcere valore|Distort Value|1|h8|Altera il valore apparente di un oggetto. Per ogni livello di slot oltre il 1°, +0,3 m alla dimensione massima.
+Distorsione vorticosa|Vortex Warp|2|I|Teletrasporta un’altra creatura verso uno spazio libero. TS COS. Per ogni livello di slot oltre il 2°, +9 m di gittata.
+Dita di gelo|Frost Fingers|1|I|Un cono di gelo congela i liquidi esposti. TS COS. 2d8 freddo. Danni a metà se riesce. +1d8 per livello slot sopra il 1° (danni)
+Dono della parlantina|Gift of Gab|2|I|Reazione: mentre parli. Riscrive il ricordo delle tue ultime parole.
+Dono della prontezza|Gift of Alacrity|1|h8|Aggiunge 1d8 all’iniziativa.
+Drago illusorio|Illusory Dragon|8|Cm1|Un drago illusorio spaventa e scatena un soffio. TS INT o SAG. Danno base: 6d6. Danni a metà se riesce.
+Elementalismo|Elementalism|0|I|Produce piccoli effetti di aria, acqua, fuoco o terra.
+Elusione di Elminster|Elminster’s Evasion|2|Cm10|Favorisce i TS contro la magia e può annullarne i danni.
+Eruzione||2|I|Il terreno erutta in una fiammata. TS DES. 3d8 fuoco. Danni a metà se riesce. +1d8 per livello slot sopra il 2° (danni)
+Eruzione del vuoto||5|Cm1|Una sfera di energia del Vuoto investe la zona. Attacco a distanza con incantesimo. TS COS. 5d6 necrotico. Danni a metà se riesce.
+Eruzione di terra|Erupting Earth|3|I|Il suolo esplode e lascia terreno difficile. TS DES. 3d12 contundente. Danni a metà se riesce. +1d12 per livello slot sopra il 3° (danni)
+Esca fulminante|Lightning Lure|0|I|Attira un nemico verso di te e lo folgora se arriva vicino. TS FOR. 1d8 fulmine. Al 5°, 11° e 17° livello del personaggio, +1d8 danni per soglia (dal 5° scala col livello)
+Escursione cinetica|Kinetic Jaunt|2|Cm1|Aumenta la mobilità ed evita attacchi di opportunità.
+Esplosione di spade|Sword Burst|0|I|Lame di forza ruotano intorno a te. TS DES. 1d6 forza. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Esplosione stregonesca|Sorcerous Burst|0|I|Un attacco di energia a scelta può generare dadi aggiuntivi. Attacco a distanza con incantesimo. Danno base: 1d8. Al 5°, 11° e 17° livello del personaggio, +1d8 danni per soglia (dal 5° scala col livello)
+Evoca costrutti||3|Cm10|Spiriti di costrutti proteggono o attaccano vicino al gruppo evocato. TS DES. Danni a metà se riesce. +1d6 per livello slot sopra il 3° (danni e +1d6 PF temporanei)
+Falce di gelo||2|I|Una falciata gelida rallenta i nemici. TS COS. 3d8 freddo. +1d8 per livello slot sopra il 2° (danni)
+Famiglio da battaglia||2|h1|Evoca un famiglio potenziato per la battaglia. Usa il livello dello slot per le statistiche della creatura evocata.
+Favore della fortuna|Fortune’s Favor|2|h1|Concede una seconda possibilità su un tiro. Per ogni livello di slot oltre il 2°, +1 bersaglio.
+Fenditura gravitazionale|Gravity Fissure|6|I|Una fenditura gravitazionale attira le creature vicine. TS COS. 8d8 forza. Danni a metà se riesce. +1d8 per livello slot sopra il 6° (danni)
+Ferocia primordiale|Primal Savagery|0|I|Artigli o denti corrosivi colpiscono in mischia. Attacco da mischia con incantesimo. 1d10 acido. Al 5°, 11° e 17° livello del personaggio, +1d10 danni per soglia (dal 5° scala col livello)
+Fiamma vivente||1|I|Scaglia fiamme capaci di curare o ferire. Un bersaglio aggiuntivo ogni due livelli di slot oltre il primo.
+Fiore di smeraldo||3|Cm1|Un fiore spettrale emette impulsi curativi. Per ogni livello di slot oltre il 3°, +5 PF ripristinabili.
+Folata|Gust|0|I|Una folata sposta una creatura o un oggetto leggero. TS FOR.
+Fonte di luce lunare|Fount of Moonlight|4|Cm10|Un’aura lunare protegge e potenzia gli attacchi ravvicinati. TS COS.
+Forma ultraterrena di Tasha|Tasha’s Otherworldly Guise|6|Cm1|Una forma extraplanare concede volo e difese.
+Fortezza dell’intelletto|Intellect Fortress|3|Ch1|Protegge dai danni psichici e favorisce i TS mentali. Per ogni livello di slot oltre il 3°, +1 bersaglio.
+Fortezza possente|Mighty Fortress|8|I|Fa sorgere una fortezza arredata su un quadrato di 36 m di lato.
+Frattura della realtà|Reality Break|8|Cm1|Distorsioni della realtà tormentano una creatura. TS SAG o DES. Danni a metà se riesce.
+Frecce infuocate|Flame Arrows|3|Ch1|Incanta munizioni perché infliggano danni da fuoco. Per ogni livello di slot oltre il 3°, +2 munizioni.
+Frusta di spine|Thorn Whip|0|I|Un rampicante spinoso trascina il bersaglio verso di te. Attacco da mischia con incantesimo. 1d6 perforante. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Frusta mentale di Tasha|Tasha’s Mind Whip|2|r1|Un attacco mentale limita azioni e reazioni. TS INT. 3d6 psichico. Per ogni livello di slot oltre il 2°, +1 bersaglio.
+Fuoco lunare||1|r1|Un raggio lunare provoca ustioni persistenti. TS DES. 2d8 radioso. +1d8 per livello slot sopra il 1° (danni iniziali e successivi)
+Gabbia dell’anima|Soul Cage|6|h8|Reazione: morte di un umanoide entro 18 m. Imprigiona temporaneamente l’anima di un umanoide appena morto.
+Ghiaccio vincolante di Rime|Rime’s Binding Ice|2|I|Il ghiaccio ferisce e blocca il movimento. TS COS. 3d8 freddo. +1d8 per livello slot sopra il 2° (danni)
+Glifi collegati||3|U|Collega due glifi affinché un evento attivi un effetto distante. Il glifo può contenere un incantesimo di livello pari o inferiore allo slot.
+Guardiano della natura|Guardian of Nature|4|Cm1|Assumi una forma naturale potenziata.
+Immolazione|Immolation|5|Cm1|Avvolge una creatura in fiamme persistenti. TS DES. 8d6 fuoco. Danni a metà se riesce.
+Impulso arcano||0|r1|Un impulso di forza riduce la velocità dei bersagli. TS COS. 1d8 forza.
+Inceneritore di Aganazzar|Aganazzar’s Scorcher|2|I|Una striscia di fuoco investe chi si trova lungo la traiettoria. TS DES. 3d8 fuoco. Danni a metà se riesce. +1d8 per livello slot sopra il 2° (danni)
+Incutere paura|Cause Fear|1|Cm1|Spaventa una creatura. TS SAG. Per ogni livello di slot oltre il 1°, +1 bersaglio.
+Infestazione|Infestation|0|I|Parassiti mordono e provocano movimento involontario. TS COS. 1d6 veleno. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Infusione elementale di Songal|Songal’s Elemental Suffusion|5|Cm1|Infonde in te i poteri elementali dei geni. TS DES.
+Innervazione||5|I|Concede uno slot temporaneo di 4° livello.
+Inondazione di energia negativa|Negative Energy Flood|5|I|Energia negativa ferisce i viventi o rinforza i non morti. TS COS. 3d10 + 25 necrotico. Danni a metà se riesce. +1d10 per livello slot sopra il 5° (danni)
+Instillare dubbio||3|Cm1|Insinua dubbi che penalizzano i tiri del bersaglio. TS SAG.
+Interdizione primordiale|Primordial Ward|6|Cm1|Offre resistenza a più elementi e una difesa d’emergenza.
+Inverno spietato||3|I|Sottrae calore e rallenta i nemici vicini. TS COS. 6d6 freddo. Danni a metà se riesce. +1d6 per livello slot sopra il 3° (danni)
+Investitura del ghiaccio|Investiture of Ice|6|Cm10|Ottieni difese elementali e scateni un cono gelido (sagoma dell’aura, cono di 4,5 m). TS COS. Danni a metà se riesce.
+Investitura del vento|Investiture of Wind|6|Cm10|Voli e generi raffiche capaci di respingere. TS COS. Danni a metà se riesce.
+Investitura della pietra|Investiture of Stone|6|Cm10|Resisti ai colpi, attraversi la pietra e scuoti il terreno. TS DES.
+Investitura delle fiamme|Investiture of Flame|6|Cm10|Ottieni difese elementali e proietti una linea di fuoco. TS DES. Danni a metà se riesce.
+Invulnerabilità|Invulnerability|9|Cm10|Diventi immune a tutti i danni.
+Ira||0|I|Scaglia un globo d’energia. Attacco a distanza con incantesimo. 1d8 fulmine. Al 5°, 11° e 17° livello del personaggio, +1d8 danni per soglia (dal 5° scala col livello)
+Ira della natura|Wrath of Nature|5|Cm1|Piante, pietre e radici attaccano e ostacolano i nemici. Attacco a distanza con incantesimo. TS DES o FOR.
+Istigare||3|I|Spinge il bersaglio a colpire una creatura vicina. TS SAG. 4d4 psichico. +1d4 per livello slot sopra il 3° (danni)
+Istigare avidità|Incite Greed|3|Cm1|Attira le vittime verso una gemma preziosa. TS SAG.
+Lama d’ombra|Shadow Blade|2|Cm1|Crea una lama psichica efficace nella penombra. 3°–4° infligge 3d8, 5°–6° infligge 4d8, dal 7° infligge 5d8.
+Lama del disastro|Blade of Disaster|9|Cm1|Una fenditura planare mobile sferra attacchi in mischia. Attacco da mischia con incantesimo. 10d6 forza.
+Lama di fiamma verde|Green-Flame Blade|0|I|Una lama infuocata propaga fuoco a un secondo bersaglio. Attacco da mischia con incantesimo. Al 5°, 11° e 17° livello del personaggio, +1d8 al colpo e al danno secondario per soglia (dal 5° scala col livello)
+Lama roboante|Booming Blade|0|r1|Un attacco in mischia punisce chi poi si muove volontariamente. Attacco da mischia con incantesimo. Al 5°, 11° e 17° livello del personaggio, +1d8 al colpo e +1d8 al movimento per soglia (dal 5° scala col livello)
+Lamento della banshee||9|I|Un urlo può uccidere fino a dieci bersagli indeboliti. TS COS. 12d10 psichico.
+Lancia d’argento di Laeral|Laeral’s Silver Lance|3|I|Una lancia d’argento attraversa una fascia larga 1,5 m. TS FOR. 3d10 forza. +1d10 per livello slot sopra il 3° (danni)
+Lancia psichica di Raulothim|Raulothim’s Psychic Lance|4|I|Una lancia mentale può incapacitare il bersaglio. TS INT. 7d6 psichico. +1d6 per livello slot sopra il 4° (danni)
+Lancio del falcione||1|I|Scagli un falcione demoniaco infuocato. Attacco a distanza con incantesimo. Danno base: 1d8. +1d8 per livello slot sopra il 1° (da fuoco, con rimbalzi massimi pari al livello dello slot)
+Lanterna degli spiriti||5|m10|Una lanterna spettrale reagisce alla morte dei nemici vicini (raggio della luce). TS COS. Danni a metà se riesce.
+Legame bestiale|Beast Bond|1|Cm10|Crea un legame telepatico con una bestia.
+Lucubrazione di Mordenkainen||5|I|Recupera fino a due slot spesi di livello 2 o inferiore. Recuperi slot fino al 3° con slot di 6°–7°, fino al 4° con slot di 8°–9°.
+Luminosità nauseante|Sickening Radiance|4|Cm10|Luce malsana indebolisce e rende visibili i bersagli. TS COS. 4d10 radioso.
+Maelstrom|Maelstrom|5|Cm1|Un gorgo d’acqua trascina le vittime al centro. TS FOR. 6d6 contundente.
+Maledizione dell’agonia||2|m1|Una maledizione infligge dolore psichico crescente. TS COS. 1d4 psichico.
+Manto lunare di Alustriel||5|Cm1|La luce lunare offre copertura e resistenza a freddo, fulmine e radioso.
+Marchio ardente||2|m1|Un marchio infuocato ti protegge dai danni della vittima. TS SAG. 3d10 fuoco.
+Marea funesta||4|Cm1|Una nebbia di oscurità magica avanza sui nemici. TS SAG. 5d6 psichico.
+Melodia di disturbo||2|Cm1|Una melodia interrompe la concentrazione. TS COS.
+Metamorfosi di massa|Mass Polymorph|9|Ch1|Trasforma le vittime nella stessa forma animale. TS SAG.
+Mietitura dell’anima||3|I|Un dardo di materia cosmica attraversa una frattura. Attacco a distanza con incantesimo. 6d6 forza. +1d6 per livello slot sopra il 3° (danni)
+Minuscolo servitore|Tiny Servant|3|h8|Anima un piccolo oggetto come servitore. Per ogni livello di slot oltre il 3°, +2 oggetti.
+Minute meteore di Melf|Melf’s Minute Meteors|3|Cm10|Crea sei piccole meteore scagliabili separatamente. TS DES. 2d6 fuoco. Danni a metà se riesce. Per ogni livello di slot oltre il 3°, +2 meteore.
+Miscuglio caustico di Tasha|Tasha’s Caustic Brew|1|Cm1|Un getto di acido aderisce e continua a corrodere. TS DES. 2d4 acido. +2d4 per livello slot sopra il 1° (danni)
+Modellare acqua|Shape Water|0|S|Durata: Istantanea o 1 ora. Modella, colora, sposta o congela acqua.
+Modellare terra|Mold Earth|0|S|Durata: Istantanea o 1 ora. Scava o modella una piccola porzione di terra.
+Momento di prescienza||8|I|Reazione: prova fallita o attacco subito. La prescienza permette di correggere un tiro decisivo.
+Moneta scintillante di Jim|Jim’s Glowing Coin|2|m1|Una moneta brillante cattura l’attenzione. TS SAG.
+Morso del serpente||3|m1|Azione bonus: subito dopo un colpo. Un colpo velenoso avvelena la vittima. TS COS. 4d6 veleno.
+Morte e decomposizione||2|I|Corrompe il terreno e maledice le creature colpite. TS SAG. 2d6 necrotico.
+Muro d’acqua|Wall of Water|3|Cm10|Una parete d’acqua rallenta e ostacola i proiettili.
+Muro di luce|Wall of Light|5|Cm10|Una barriera abbagliante emette raggi offensivi. Attacco a distanza con incantesimo. TS COS. 4d8 radioso. +1d8 per livello slot sopra il 5° (danni)
+Muro di sabbia|Wall of Sand|3|Cm10|Una cortina di sabbia acceca e rallenta.
+Nemici in abbondanza|Enemies Abound|3|Cm1|Il bersaglio considera nemici tutti quelli che vede. TS INT.
+Nova del caos||4|I|L’esplosione di forza può stordire i bersagli scelti. TS SAG. 2d6 forza.
+Nova di gelo||1|I|Un’esplosione gelida ostacola il movimento. TS COS. 2d6 freddo. +1d6 per livello slot sopra il 1° (danni)
+Nova sacra||4|I|Un lampo sacro ferisce i nemici e cura gli alleati. TS COS. 5d6 radioso. Danni a metà se riesce. +1d6 per livello slot sopra il 4° (a danni e cure)
+Oggetto inamovibile|Immovable Object|2|h1|Blocca un oggetto in una posizione fissa. 4°–5° CD +5 per 24 ore. Dal 6° CD +10 fino a dissoluzione. Aumenta anche il peso sostenibile.
+Ombra di Moil|Shadow of Moil|4|Cm1|Ombre ti nascondono e reagiscono agli attacchi.
+Omuncoli servizievoli di Deryan||2|h8|Evoca aiutanti incorporei esperti di magia.
+Omuncolo servitore||2|I|Evoca un omuncolo al tuo servizio. Usa il livello dello slot per le statistiche della creatura evocata.
+Onda di marea|Tidal Wave|3|I|Un’ondata travolge e atterra le creature su una fascia larga 3 m. TS DES. 4d8 contundente.
+Onda pulsante|Pulse Wave|3|I|L’onda attira o respinge le vittime. TS COS. 6d6 forza. Danni a metà se riesce. +1d6 per livello slot sopra il 3° (danni)
+Onde di esaurimento||5|Cm1|Emetti un cono debilitante di luce grigia. TS COS.
+Orrido avvizzimento di Abi-Dalzim|Abi-Dalzim’s Horrid Wilting|8|I|Prosciuga l’umidità delle creature nell’area. TS COS. 12d8 necrotico. Danni a metà se riesce.
+Orrore psichico||4|I|Visioni del Vuoto tormentano una creatura. TS SAG. 2d10 psichico. +1d10 per livello slot sopra il 4° (danni)
+Oscurità esasperante|Maddening Darkness|8|Cm10|Oscurità soprannaturale lacera le menti. TS SAG. 8d8 psichico. Danni a metà se riesce.
+Ossa della terra|Bones of the Earth|6|I|Pilastri di pietra sollevano e possono schiacciare le creature (una sagoma per pilastro). TS DES. 6d6 contundente. Per ogni livello di slot oltre il 6°, +2 pilastri.
+Parola d’ombra dolore||1|m1|Una parola del Vuoto provoca dolore psichico persistente. TS SAG. 1d10 psichico. +1d10 per livello slot sopra il 1° (danni)
+Parola del potere dolore|Power Word Pain|7|m1|Dolore intenso ostacola movimento, tiri e incantesimi. TS COS.
+Parola del potere fortificare|Power Word Fortify|7|I|Distribuisce 120 PF temporanei tra sei creature al massimo.
+Parola radiosa|Word of Radiance|0|I|Luce radiosa colpisce le creature scelte vicine. TS COS. 1d6 radioso. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Passo di Ashardalon|Ashardalon’s Stride|3|Cm1|Aumenta la velocità e brucia chi sfiori senza provocare attacchi di opportunità. Per ogni livello di slot oltre il 3°, +1,5 m alla velocità e +1d6 danni.
+Passo lontano|Far Step|5|Cm1|Permette brevi teletrasporti ripetuti.
+Passo tonante|Thunder Step|3|I|Ti teletrasporti e lasci un’esplosione nel luogo di partenza. TS COS. 3d10 tuono. Danni a metà se riesce. +1d10 per livello slot sopra il 3° (danni)
+Percezione delle distorsioni||2|Cm1|Rileva portali planari vicini.
+Pietra magica|Magic Stone|0|m1|Incanta fino a tre ciottoli da scagliare. Attacco a distanza con incantesimo.
+Pioggia di fuoco||3|Cm1|Pioggia di fuoco infernale investe una zona cilindrica. TS DES. Danno base: 3d8. Danni a metà se riesce. +1d8 per livello slot sopra il 3° (danni)
+Pioggia di stelle||4|r1|Una pioggia di stelle investe la zona. TS DES. 7d8 radioso. Danni a metà se riesce.
+Pirotecnica|Pyrotechnics|2|I|Trasforma una fiamma in un lampo accecante o in fumo (sagoma del fumo). TS COS.
+Potenza d’ebano||1|I|Potenzia brevemente gli alleati con energia draconica.
+Potenziare abilità|Skill Empowerment|5|Ch1|Raddoppia il bonus di competenza per un’abilità conosciuta.
+Preghiera di sollievo||3|m1|Una protezione cura dopo un danno e può passare a un alleato. Per ogni livello di slot oltre il 3°, +1 attivazione curativa.
+Preghiera guidata||3|I|Reazione: quando scendi a metà PF o subisci danni sotto tale soglia. Recuperi 8d4 PF più il modificatore e ottieni vantaggio al prossimo attacco.
+Presa della morte||1|I|Trascina un nemico accanto a te. TS FOR.
+Presa terrena di Maximilian|Maximilian’s Earthen Grasp|2|Cm1|Una mano di terra afferra e stritola. TS FOR. 2d6 contundente. Danni a metà se riesce.
+Presenza regale di Yolande|Yolande’s Regal Presence|5|Cm1|La tua presenza respinge i nemici e può farli cadere. TS SAG. 4d6 psichico.
+Prigione mentale|Mental Prison|6|Cm1|Una barriera illusoria punisce chi tenta di attraversarla. TS INT. 5d10 psichico.
+Punizione divina|Divine Smite|1|I|Azione bonus: subito dopo un colpo. Aggiunge danni radiosi a un colpo in mischia. 2d8 radioso. +1d8 per livello slot sopra il 1° (danni)
+Punizione splendente|Shining Smite|2|Cm1|Azione bonus: subito dopo un colpo. Un colpo radioso rivela la vittima e facilita gli attacchi. 2d6 radioso. +1d6 per livello slot sopra il 2° (danni)
+Puntura debilitante||0|I|Un impulso necrotico può gettare a terra la vittima. TS COS. 1d4 necrotico. Al 5°, 11° e 17° livello del personaggio, +1d4 danni per soglia (dal 5° scala col livello)
+Raffica||3|I|Scaglia tre schegge gelide capaci di immobilizzare. Attacco a distanza con incantesimo. 3d6 freddo. Per ogni livello di slot oltre il 3°, +1 scheggia.
+Raffica di spine|Hail of Thorns|1|I|Azione bonus: subito dopo un colpo. Un colpo a distanza disperde spine attorno alla vittima. TS DES. 1d10 perforante. Danni a metà se riesce. +1d10 per livello slot sopra il 1° (danni)
+Raggio oculare||2|Cm1|Emetti ripetutamente un cono di energia dagli occhi. TS DES. 3d6 forza. Danni a metà se riesce. +1d6 per livello slot sopra il 2° (danni)
+Rampicante afferrante|Grasping Vine|4|Cm1|Una vite afferra e trascina le vittime. Attacco da mischia con incantesimo. Per ogni livello di slot oltre il 4°, +1 bersaglio afferrabile.
+Regressione mentale||8|I|Danneggia gravemente le facoltà mentali. TS INT. 4d6 psichico.
+Richiamo infernale|Infernal Calling|5|Ch1|Richiama un diavolo che puoi tentare di comandare. Per ogni livello di slot oltre il 5°, +1 al grado di sfida massimo.
+Ricrescita||3|Cm1|Restituisce 3d8 PF e continua a curare a ogni turno.
+Rintocco dei morti|Toll the Dead|0|I|Un rintocco necrotico infligge 1d8 danni, oppure 1d12 a chi ha già perso PF. TS SAG. Al 5°, 11° e 17° livello del personaggio, +1 dado per soglia (d8 o d12) (dal 5° scala col livello)
+Ritessere il fato||7|I|Reazione: prova fallita entro 18 m. Permette di ritentare una prova fallita.
+Sangue vampirico||1|Cm1|Aumenta di 10 i PF massimi e amplifica le cure. +1d6 per livello slot sopra il 1° (PF curati)
+Scaglie roventi||3|Cm1|Cinque scaglie danno +1 alla CA ed esplodono in risposta ai colpi. Per ogni livello di slot oltre il 3°, +1 scaglia.
+Scarica sinaptica|Synaptic Static|5|I|Un’esplosione mentale penalizza attacchi e prove. TS INT o COS. 8d6 psichico. Danni a metà se riesce.
+Scatto vile||1|I|Scatti senza provocare attacchi di opportunità e bruci chi sfiori. TS DES. 2d6 fuoco. Danni a metà se riesce. +1d6 per livello slot sopra il 1° (danni)
+Scheggia mentale|Mind Sliver|0|r1|Sottrae 1d4 al prossimo tiro salvezza della vittima. TS INT. 1d6 psichico. Al 5°, 11° e 17° livello del personaggio, +1d6 danni per soglia (dal 5° scala col livello)
+Sciame di palle di neve di Snilloc|Snilloc’s Snowball Swarm|2|I|Una raffica di palle di neve esplode sul punto scelto. TS DES. 3d6 freddo. Danni a metà se riesce. +1d6 per livello slot sopra il 2° (danni)
+Sconvolgimento||4|I|Pietre ardenti eruttano dal suolo. TS DES. Danno base: 1d12. +1d12 per livello slot sopra il 4° (danni)
+Scrittura celeste|Skywrite|2|Ch1|Traccia un messaggio tra le nuvole.
+Scudo cacofonico||3|Cm10|Vibrazioni di tuono investono chi attraversa l’aura. TS COS. 3d6 tuono. +1d6 per livello slot sopra il 3° (danni)
+Scudo di platino di Fizban|Fizban’s Platinum Shield|6|Cm1|Una barriera draconica concede copertura e resistenze.
+Scudo divino||4|r1|Reazione: danno subito. Annulla i danni imminenti e impedisce spostamenti forzati.
+Senno di poi||9|Ch1|Mostra gli eventi locali degli ultimi dieci anni.
+Sfera d’acqua|Watery Sphere|4|Cm1|Una sfera mobile d’acqua intrappola e trasporta. TS FOR.
+Sfera di tempesta|Storm Sphere|4|Cm1|Crea una zona turbolenta da cui scagliare fulmini. Attacco a distanza con incantesimo. TS FOR. Danno base: 2d6. +1d6 per livello slot sopra il 4° (per entrambi gli effetti)
+Sfera vetriolica|Vitriolic Sphere|4|I|Acido esplosivo continua a corrodere dopo l’impatto. TS DES. Danni: 10d4 immediati e 5d4 successivi. +2d4 per livello slot sopra il 4° (danni iniziali)
+Sfere fulgenti di Elminster||6|h1|Sei sfere possono assorbire o liberare energia. Attacco a distanza con incantesimo. Per ogni livello di slot oltre il 6°, +1 sfera.
+Sigillo del portale||4|h24|Blocca teletrasporto e viaggi planari nell’area. Dal 6° dura fino a dissoluzione.
+Sigillo della fiamma||2|I|Il marchio brucia una vittima e sprigiona calore attorno a lei al turno successivo. TS COS. 2d8 fuoco. Danni a metà se riesce. +1d8 per livello slot sopra il 2° (danni iniziali e successivi)
+Sigillo delle catene||5|r1|Catene di forza attirano e trattengono le creature. TS DES. 5d6 forza.
+Sinostodweomer della Simbul|Simbul’s Synostodweomer|7|h1|Il lancio di incantesimi con slot libera energia curativa.
+Soccorso||5|I|Teletrasporta te e una creatura consenziente al sicuro.
+Soffio degli eoni||4|Cm1|Il potere dei draghi di bronzo permette di infliggere ferite temporali.
+Soffio del drago|Dragon’s Breath|2|Cm1|Concede un soffio offensivo di energia a scelta. TS DES. Danno base: 3d6. Danni a metà se riesce. +1d6 per livello slot sopra il 2° (danni)
+Soffio onirico||2|I|Ripristina 2d6 PF alle creature scelte nel cono. +2d6 per livello slot sopra il 2° (PF curati)
+Sogno del velo blu|Dream of the Blue Veil|7|S|Durata: 6 ore. Trasporta il gruppo in un altro mondo del Piano Materiale.
+Sonnellino|Catnap|3|m10|Fino a tre consenzienti completano un riposo breve dormendo dieci minuti. Per ogni livello di slot oltre il 3°, +1 bersaglio.
+Spazzata azzurra||6|m1|Un’ondata di forza rallenta le creature scelte. TS COS. 7d8 forza.
+Specchi ammalianti||8|Cm1|Specchi illusori confondono e possono stordire tre creature. TS INT. 7d6 psichico.
+Spine argentate|Silvery Barbs|1|I|Reazione: tiro riuscito entro 18 m. Fa ripetere un tiro riuscito e avvantaggia un’altra creatura.
+Spine demoniache||3|m1|Spine demoniache danno +2 alla CA e feriscono gli aggressori.
+Spirito della morte|Spirit of Death|4|Ch1|Evoca uno spirito della morte che perseguita una preda. Usa il livello dello slot per le statistiche della creatura evocata.
+Spirito guaritore|Healing Spirit|2|Cm1|Uno spirito mobile cura chi attraversa il suo spazio. +1d6 per livello slot sopra il 2° (PF curati)
+Spruzzo di carte||2|I|Una raffica di carte taglienti può accecare. TS DES. 2d10 forza. +1d10 per livello slot sopra il 2° (danni)
+Stella collassante||4|I|Una stella collassa liberando energia del Vuoto. TS COS. 4d12 forza. Danni a metà se riesce.
+Stella dirompente||5|I|Un dardo di energia concentrata colpisce a distanza. Attacco a distanza con incantesimo. 10d8 forza. +1d8 per livello slot sopra il 5° (danni)
+Stella oscura|Dark Star|8|Cm1|Una zona buia e silenziosa disintegra la materia. TS COS. 8d10 forza. Danni a metà se riesce.
+Stella sacra di Mystra||8|Cm1|Una stella orbitante illumina e scaglia energia. Attacco a distanza con incantesimo.
+Stormo di famigli|Flock of Familiars|2|Ch1|Evoca temporaneamente più famigli. Per ogni livello di slot oltre il 2°, +1 famiglio.
+Sudario spirituale|Spirit Shroud|3|Cm1|Aggiunge danni agli attacchi ravvicinati e ostacola le cure entro 3 m. +1d8 danni ogni due livelli di slot oltre il 3°.
+Tasca da polso|Wristpocket|2|Ch1|Riponi un piccolo oggetto in uno spazio extradimensionale.
+Tempesta d’ossa||5|I|Un vortice di ossa ferisce chi ti circonda e ti cura. TS COS. 4d8 necrotico. Danni a metà se riesce.
+Tempesta di braci||4|I|Una tempesta di braci arroventa l’area. TS COS. 6d8 fuoco. Danni a metà se riesce. +1d8 per livello slot sopra il 4° (danni)
+Tempesta di fuoco magico||4|Cm1|Una colonna di fuoco magico investe la zona. TS COS. 4d10 radioso. Danni a metà se riesce. +1d10 per livello slot sopra il 4° (danni)
+Tempesta radiosa di Jallarzi|Jallarzi’s Storm of Radiance|5|Cm1|Una tempesta di luce e tuono ostacola vista e udito. TS COS. Danno base: 2d10. Danni a metà se riesce. +1d10 per livello slot sopra il 5° (radiosi e +1d10 da tuono)
+Tempio degli dei|Temple of the Gods|7|h24|Crea un tempio protetto da intrusioni soprannaturali. TS CAR.
+Terreno di duello||2|h1|Delimita un’arena magica per due duellanti consenzienti. Per ogni livello di slot oltre il 2°, +1 bersaglio.
+Terreno sepolcrale||5|Cm1|Mani scheletriche emergono da quattro quadrati contigui al massimo. TS FOR. 6d6 necrotico. +1d6 per livello slot sopra il 5° (danni)
+Torre di Galder|Galder’s Tower|3|h24|Crea una torre temporanea arredata. Per ogni livello di slot oltre il 3°, +1 piano.
+Trafiggere||7|Cm1|Il tuo aspetto ultraterreno cattura l’attenzione della vittima e può danneggiarla. TS CAR. +1d8 per livello slot sopra il 7° (danni)
+Tranquillità||6|Cm1|Ripristina PF delle creature scelte nell’aura. +1d8 per livello slot sopra il 6° (PF curati)
+Trappola|Snare|1|h8|Un laccio invisibile solleva la vittima a testa in giù. TS DES.
+Trappola congelante||1|Cm1|Una trappola invisibile congela chi la attiva. TS COS.
+Trappola esplosiva||5|Cm1|Una trappola invisibile esplode quando viene avvicinata. TS DES. 8d6 fuoco.
+Trasferimento vitale|Life Transference|3|I|Subisci danni necrotici per curare un altro del doppio. +1d8 per livello slot sopra il 3° (danni)
+Trasformazione demoniaca||3|m1|Assumi tratti demoniaci grazie al potere vile o del Vuoto.
+Trasformazione di Tenser|Tenser’s Transformation|6|Cm10|Assumi capacità marziali potenziate a scapito del lancio di magie. TS COS.
+Trasformazione draconica|Draconic Transformation|7|Cm1|Ottieni ali, percezione cieca e soffio draconico. TS DES. Danni a metà se riesce.
+Trasmutare roccia|Transmute Rock|5|U|Converte roccia in fango o fango in roccia. TS FOR o DES. Danni a metà se riesce.
+Tremore della terra|Earth Tremor|1|I|Scuote il suolo e può far cadere chi ti circonda. TS DES. 1d6 contundente. +1d6 per livello slot sopra il 1° (danni)
+Trova cavalcatura superiore|Find Greater Steed|4|I|Richiama una cavalcatura soprannaturale superiore.
+Tsunami|Tsunami|8|CS|Durata: Fino a 6 round. Un muro d’acqua avanza e trascina le vittime. TS FOR. 6d10 contundente. Danni a metà se riesce.
+Turbine|Whirlwind|7|Cm1|Un tornado mobile solleva e trascina le creature. TS DES o FOR. 10d6 contundente. Danni a metà se riesce.
+Urlo psichico|Psychic Scream|9|I|Un assalto mentale può stordire fino a dieci creature. TS INT. 14d6 psichico.
+Vampa di fuoco magico||1|I|Una vampa luminosa colpisce a distanza. Attacco a distanza con incantesimo. 2d10 radioso. Per ogni livello di slot oltre il 1°, +1 attacco.
+Vento di interdizione|Warding Wind|2|Cm10|Vento impetuoso devia i proiettili e disperde i vapori.
+Vigore arcano|Arcane Vigor|2|I|Spendi Dadi Vita per recuperare PF. Per ogni livello di slot oltre il 2°, +1 Dado Vita utilizzabile.
+Vincolare essenza||7|Ch1|Collega due creature affinché condividano danni e cure. TS COS.
+Vincolo alla terra|Earthbind|2|Cm1|Annulla il volo e costringe il bersaglio a scendere. TS FOR.
+Vipera di Syluné|Sylune’s Viper|3|h1|Un serpente spettrale ti concede 15 PF temporanei. Attacco a distanza con incantesimo. Per ogni livello di slot oltre il 3°, +5 PF temporanei e +1d6 al morso.
+Visione degli eoni trascorsi||9|m1|Una visione di ere trascorse fa percepire il disfacimento del mondo. TS INT. 10d12 psichico.
+Volo onirico||5|Cm1|Voli e curi gli alleati che avvicini.
+Voragine gravitazionale||4|I|La gravità comprime le vittime verso il centro. TS COS. 5d10 forza. +1d10 per livello slot sopra il 4° (danni)
+Vuoto famelico||9|Cm1|Un vuoto gravitazionale attira e disintegra la materia. TS FOR. 5d10 forza.
+Zona di concordia||4|m10|Agevola le interazioni sociali nell’aura.`;
 const DUR={I:'Istantaneo',r1:'1 round',m1:'1 minuto',m10:'10 minuti',h1:'1 ora',h2:'2 ore',h8:'8 ore',h24:'24 ore',d1:'1 giorno',d7:'7 giorni',d10:'10 giorni',d30:'30 giorni',U:'Finché non è dissolto',S:'Speciale'},RND={r1:1,m1:10,m10:100};
 const SPL=SPD.split('\n').filter(l=>l.trim()).map(l=>{const f=l.split('|'),cc=f[3][0]==='C',t=cc?f[3].slice(1):f[3];return{n:f[0],en:f[1],lv:+f[2],conc:cc,t,dt:(cc?'Concentrazione, fino a ':'')+DUR[t],rnd:RND[t]||0,inst:t==='I',eff:f[4]}}).sort((a,b)=>a.lv-b.lv||a.n.localeCompare(b.n,'it'));
 const CASTL={A:'1 azione',B:'1 azione bonus',R:'1 reazione',m1:'1 minuto',m10:'10 minuti',h1:'1 ora',h8:'8 ore',h12:'12 ore',h24:'24 ore'};
@@ -985,7 +1278,300 @@ Arresto del tempo|A|Sé
 Trasformazione pura|A|9 m
 Vera resurrezione|h1|Contatto
 Incubo|A|36 m
-Desiderio|A|Sé`;
+Desiderio|A|Sé
+Abbraccio entropico|R|Sé
+Aculeo mentale|A|36 m
+Agguato ferino|B|Sé
+Alba|A|18 m
+Albero della vita|B|Sé
+Allontanamento protettivo|A|18 m
+Amici per la pelle|A|9 m
+Amplificare gravità|A|18 m
+Anatema elementale|A|27 m
+Anello di fulmini|B|Sé
+Apoteosi|B|Sé
+Appassire e fiorire|A|18 m
+Appoggio incerto|A|36 m
+Arma sacra|B|Contatto
+Armatura della morte|A|Contatto
+Assorbire elementi|R|Sé
+Aura di elusione|A|Sé
+Bagliore stellare|A|18 m
+Bolla d’aria|A|18 m
+Boschetto druidico|m10|Contatto
+Calderone ribollente di Tasha|A|1,5 m
+Camminare nel vento|m1|9 m
+Canto funebre|A|Sé
+Catapulta|A|18 m
+Catene di ghiaccio|A|9 m
+Cerimonia|h1*|Contatto
+Charme sui mostri|A|9 m
+Codificare pensieri|A|Sé
+Colpo azzurro|A|18 m
+Colpo del Flagello|B|Sé
+Colpo del vento d’acciaio|A|9 m
+Colpo dello zefiro|B|Sé
+Colpo di tuono|A|Sé
+Colpo drenante|B|Sé
+Colpo infernale|A|Sé
+Colpo runico|B|Sé
+Coltello di ghiaccio|A|18 m
+Combustione|A|Sé
+Congelamento|A|18 m
+Conoscenza presa in prestito|A|Sé
+Consacrazione|A|Sé
+Consumare anima|A|18 m
+Contraccolpo|R|18 m
+Controllare fiamme|A|18 m
+Controllare venti|A|90 m
+Convoca aberrazione|A|27 m
+Convoca bestia|A|27 m
+Convoca celestiale|A|27 m
+Convoca costrutto|A|27 m
+Convoca demone superiore|A|18 m
+Convoca demoni minori|A|18 m
+Convoca dinosauro|A|27 m
+Convoca drago|A|18 m
+Convoca elementale|A|27 m
+Convoca folletto|A|27 m
+Convoca immondo|A|27 m
+Convoca non morto|A|27 m
+Convoca pianta|A|27 m
+Convoca progenie d’ombra|A|27 m
+Convoca spirito draconico|A|18 m
+Corona di stelle|A|Sé
+Corpo di ferro|A|Contatto
+Corriere rapido di Galder|A|3 m
+Coscienza frammentata|A|36 m
+Creare falò|A|18 m
+Creare magen|h1|Contatto
+Creare omuncolo|h1|Contatto
+Creare timone di spelljamming|A|Contatto
+Danza macabra|A|18 m
+Dardo del caos|A|36 m
+Dardo incantato di Jim|A|36 m
+Debilitazione|A|18 m
+Deflagrazione purulenta|A|Sé
+Detonazione|A|150 m
+Devastare|A|Sé
+Devastazione temporale|A|27 m
+Deviazione temporale|R|36 m
+Diavolo di polvere|A|18 m
+Dilatazione temporale|R|18 m
+Discorso motivazionale|m1|18 m
+Disperdere|A|9 m
+Dispetto di Nathair|A|18 m
+Distanza distorta|A|36 m
+Distorcere valore|m1|Contatto
+Distorsione vorticosa|A|27 m
+Dita di gelo|A|Sé
+Dono della parlantina|R|Sé
+Dono della prontezza|m1|Contatto
+Drago illusorio|A|36 m
+Elementalismo|A|9 m
+Elusione di Elminster|B|Sé
+Eruzione|A|18 m
+Eruzione del vuoto|B|36 m
+Eruzione di terra|A|36 m
+Esca fulminante|A|Sé
+Escursione cinetica|B|Sé
+Esplosione di spade|A|Sé
+Esplosione stregonesca|A|36 m
+Evoca costrutti|A|18 m
+Falce di gelo|A|Sé
+Famiglio da battaglia|A|3 m
+Favore della fortuna|m1|18 m
+Fenditura gravitazionale|A|Sé
+Ferocia primordiale|A|Sé
+Fiamma vivente|A|18 m
+Fiore di smeraldo|B|18 m
+Folata|A|9 m
+Fonte di luce lunare|A|Sé
+Forma ultraterrena di Tasha|B|Sé
+Fortezza dell’intelletto|A|9 m
+Fortezza possente|m1|1,6 km
+Frattura della realtà|A|18 m
+Frecce infuocate|A|Contatto
+Frusta di spine|A|9 m
+Frusta mentale di Tasha|A|27 m
+Fuoco lunare|B|18 m
+Gabbia dell’anima|R|18 m
+Ghiaccio vincolante di Rime|A|Sé
+Glifi collegati|h1|Contatto
+Guardiano della natura|B|Sé
+Immolazione|A|27 m
+Impulso arcano|A|Sé
+Inceneritore di Aganazzar|A|9 m
+Incutere paura|A|18 m
+Infestazione|A|9 m
+Infusione elementale di Songal|A|Sé
+Innervazione|A|9 m
+Inondazione di energia negativa|A|18 m
+Instillare dubbio|A|36 m
+Interdizione primordiale|A|Sé
+Inverno spietato|A|Sé
+Investitura del ghiaccio|A|Sé
+Investitura del vento|A|Sé
+Investitura della pietra|A|Sé
+Investitura delle fiamme|A|Sé
+Invulnerabilità|A|Sé
+Ira|A|18 m
+Ira della natura|A|36 m
+Istigare|A|9 m
+Istigare avidità|A|9 m
+Lama d’ombra|B|Sé
+Lama del disastro|B|18 m
+Lama di fiamma verde|A|Sé
+Lama roboante|A|Sé
+Lamento della banshee|A|18 m
+Lancia d’argento di Laeral|A|Sé
+Lancia psichica di Raulothim|A|36 m
+Lancio del falcione|A|18 m
+Lanterna degli spiriti|A|Sé
+Legame bestiale|A|Contatto
+Lucubrazione di Mordenkainen|A|Sé
+Luminosità nauseante|A|36 m
+Maelstrom|A|36 m
+Maledizione dell’agonia|A|9 m
+Manto lunare di Alustriel|A|Sé
+Marchio ardente|A|9 m
+Marea funesta|A|36 m
+Melodia di disturbo|A|36 m
+Metamorfosi di massa|A|Sé
+Mietitura dell’anima|A|18 m
+Minuscolo servitore|m1|Contatto
+Minute meteore di Melf|A|Sé
+Miscuglio caustico di Tasha|A|Sé
+Modellare acqua|A|9 m
+Modellare terra|A|9 m
+Momento di prescienza|R|Sé
+Moneta scintillante di Jim|A|18 m
+Morso del serpente|B|Sé
+Morte e decomposizione|A|18 m
+Muro d’acqua|A|18 m
+Muro di luce|A|36 m
+Muro di sabbia|A|27 m
+Nemici in abbondanza|A|36 m
+Nova del caos|A|Sé
+Nova di gelo|A|Sé
+Nova sacra|A|Sé
+Oggetto inamovibile|A|Contatto
+Ombra di Moil|A|Sé
+Omuncoli servizievoli di Deryan|A*|Sé
+Omuncolo servitore|h1*|3 m
+Onda di marea|A|36 m
+Onda pulsante|A|Sé
+Onde di esaurimento|B|Sé
+Orrido avvizzimento di Abi-Dalzim|A|45 m
+Orrore psichico|A|9 m
+Oscurità esasperante|A|45 m
+Ossa della terra|A|36 m
+Parola d’ombra dolore|A|18 m
+Parola del potere dolore|A|18 m
+Parola del potere fortificare|A|18 m
+Parola radiosa|A|Sé
+Passo di Ashardalon|B|Sé
+Passo lontano|B|Sé
+Passo tonante|A|27 m
+Percezione delle distorsioni|A|Sé
+Pietra magica|B|Contatto
+Pioggia di fuoco|A|36 m
+Pioggia di stelle|A|36 m
+Pirotecnica|A|18 m
+Potenza d’ebano|A|Sé
+Potenziare abilità|A|Contatto
+Preghiera di sollievo|A|18 m
+Preghiera guidata|R|Sé
+Presa della morte|B|9 m
+Presa terrena di Maximilian|A|9 m
+Presenza regale di Yolande|A|Sé
+Prigione mentale|A|18 m
+Punizione divina|B|Sé
+Punizione splendente|B|Sé
+Puntura debilitante|A|9 m
+Raffica|A|36 m
+Raffica di spine|B|Sé
+Raggio oculare|A|Sé
+Rampicante afferrante|B|18 m
+Regressione mentale|A|45 m
+Richiamo infernale|m1|27 m
+Ricrescita|A|36 m
+Rintocco dei morti|A|18 m
+Ritessere il fato|R|18 m
+Sangue vampirico|A|Sé
+Scaglie roventi|B|9 m
+Scarica sinaptica|A|36 m
+Scatto vile|A|Sé
+Scheggia mentale|A|18 m
+Sciame di palle di neve di Snilloc|A|27 m
+Sconvolgimento|A|27 m
+Scrittura celeste|A*|Vista
+Scudo cacofonico|A|Sé
+Scudo di platino di Fizban|B|18 m
+Scudo divino|R|Sé
+Senno di poi|m10|150 m
+Sfera d’acqua|A|27 m
+Sfera di tempesta|A|45 m
+Sfera vetriolica|A|45 m
+Sfere fulgenti di Elminster|A|Sé
+Sigillo del portale|m1|18 m
+Sigillo della fiamma|A|27 m
+Sigillo delle catene|A|27 m
+Sinostodweomer della Simbul|A|Contatto
+Soccorso|B|36 m
+Soffio degli eoni|A|Sé
+Soffio del drago|B|Contatto
+Soffio onirico|A|Sé
+Sogno del velo blu|m10|6 m
+Sonnellino|A|9 m
+Spazzata azzurra|A|Sé
+Specchi ammalianti|A|27 m
+Spine argentate|R|18 m
+Spine demoniache|B|Sé
+Spirito della morte|A|18 m
+Spirito guaritore|B|18 m
+Spruzzo di carte|A|Sé
+Stella collassante|A|18 m
+Stella dirompente|A|27 m
+Stella oscura|A|45 m
+Stella sacra di Mystra|B|Sé
+Stormo di famigli|m1|Contatto
+Sudario spirituale|B|Sé
+Tasca da polso|A*|Sé
+Tempesta d’ossa|A|Sé
+Tempesta di braci|A|18 m
+Tempesta di fuoco magico|A|18 m
+Tempesta radiosa di Jallarzi|A|36 m
+Tempio degli dei|h1|36 m
+Terreno di duello|m10*|Contatto
+Terreno sepolcrale|A|36 m
+Torre di Galder|m10|9 m
+Trafiggere|A|Sé
+Tranquillità|A|Sé
+Trappola|m1|Contatto
+Trappola congelante|A|18 m
+Trappola esplosiva|A|18 m
+Trasferimento vitale|A|9 m
+Trasformazione demoniaca|B|Sé
+Trasformazione di Tenser|A|Sé
+Trasformazione draconica|B|Sé
+Trasmutare roccia|A|36 m
+Tremore della terra|A|3 m
+Trova cavalcatura superiore|m10|9 m
+Tsunami|m1|1,6 km
+Turbine|A|90 m
+Urlo psichico|A|27 m
+Vampa di fuoco magico|A|18 m
+Vento di interdizione|A|Sé
+Vigore arcano|B|Sé
+Vincolare essenza|A|18 m
+Vincolo alla terra|A|90 m
+Vipera di Syluné|B|Sé
+Visione degli eoni trascorsi|A|36 m
+Volo onirico|A|Sé
+Voragine gravitazionale|A|36 m
+Vuoto famelico|A|300 m
+Zona di concordia|A|Sé`;
 SPX.split('\n').filter(l=>l.trim()).forEach(l=>{const q=l.split('|'),sp=SPL.find(x=>x.n===q[0]);if(sp){sp.rit=q[1].endsWith('*');sp.cast=q[1].replace('*','');sp.rng=q[2]}});
 const SPC=`Spruzzo acido|V, S
 Protezione dalle lame|V, S
@@ -1342,7 +1928,300 @@ Arresto del tempo|V
 Trasformazione pura|V, S, M
 Vera resurrezione|V, S, M
 Incubo|V, S
-Desiderio|V`;
+Desiderio|V
+Abbraccio entropico|V
+Aculeo mentale|S
+Agguato ferino|V
+Alba|V, S, M (100 mo)
+Albero della vita|V, S
+Allontanamento protettivo|V, S, M
+Amici per la pelle|V
+Amplificare gravità|V, S
+Anatema elementale|V, S
+Anello di fulmini|V, S, M
+Apoteosi|V
+Appassire e fiorire|V, S, M
+Appoggio incerto|V, S, M
+Arma sacra|V, S
+Armatura della morte|V, S, M (50 mo, consumato)
+Assorbire elementi|S
+Aura di elusione|V, S
+Bagliore stellare|V, S
+Bolla d’aria|S
+Boschetto druidico|V, S, M
+Calderone ribollente di Tasha|V, S, M
+Camminare nel vento|V, S, M
+Canto funebre|V
+Catapulta|S
+Catene di ghiaccio|V
+Cerimonia|V, S, M (25 mo, consumato)
+Charme sui mostri|V, S
+Codificare pensieri|S
+Colpo azzurro|V, S
+Colpo del Flagello|V
+Colpo del vento d’acciaio|S, M (0,1 mo)
+Colpo dello zefiro|V
+Colpo di tuono|S
+Colpo drenante|V
+Colpo infernale|V
+Colpo runico|V
+Coltello di ghiaccio|S, M
+Combustione|V, S
+Congelamento|V, S
+Conoscenza presa in prestito|V, S, M (25 mo)
+Consacrazione|V
+Consumare anima|V
+Contraccolpo|V
+Controllare fiamme|S
+Controllare venti|V, S
+Convoca aberrazione|V, S, M (400 mo)
+Convoca bestia|V, S, M (200 mo)
+Convoca celestiale|V, S, M (500 mo)
+Convoca costrutto|V, S, M (400 mo)
+Convoca demone superiore|V, S, M
+Convoca demoni minori|V, S, M
+Convoca dinosauro|V, S, M (600 mo)
+Convoca drago|V, S, M (500 mo)
+Convoca elementale|V, S, M (400 mo)
+Convoca folletto|V, S, M (300 mo)
+Convoca immondo|V, S, M (600 mo)
+Convoca non morto|V, S, M (300 mo)
+Convoca pianta|V, S, M (500 mo)
+Convoca progenie d’ombra|V, S, M (300 mo)
+Convoca spirito draconico|V, S, M (500 mo)
+Corona di stelle|V, S
+Corpo di ferro|V, S, M (250 mo, consumato)
+Corriere rapido di Galder|V, S, M (25 mo, consumato)
+Coscienza frammentata|V, S
+Creare falò|V, S
+Creare magen|V, S, M (500 mo, consumato)
+Creare omuncolo|V, S, M (1000 mo, consumato)
+Creare timone di spelljamming|V, S, M (5000 mo, consumato)
+Danza macabra|V, S
+Dardo del caos|V, S
+Dardo incantato di Jim|V, S, R
+Debilitazione|V, S
+Deflagrazione purulenta|V, S
+Detonazione|V, S, M
+Devastare|V
+Devastazione temporale|V, S, M (5000 mo, consumato)
+Deviazione temporale|V, S
+Diavolo di polvere|V, S, M
+Dilatazione temporale|V, S
+Discorso motivazionale|V
+Disperdere|V
+Dispetto di Nathair|S, M
+Distanza distorta|V, S
+Distorcere valore|V
+Distorsione vorticosa|V, S
+Dita di gelo|V, S
+Dono della parlantina|V, S, R
+Dono della prontezza|V, S
+Drago illusorio|S
+Elementalismo|V, S
+Elusione di Elminster|V, S
+Eruzione|V, S
+Eruzione del vuoto|V
+Eruzione di terra|V, S, M
+Esca fulminante|V
+Escursione cinetica|S
+Esplosione di spade|V
+Esplosione stregonesca|V, S
+Evoca costrutti|V, S, M
+Falce di gelo|V
+Famiglio da battaglia|V, S, M (25 mo)
+Favore della fortuna|V, S, M (100 mo, consumato)
+Fenditura gravitazionale|V, S, M
+Ferocia primordiale|S
+Fiamma vivente|V
+Fiore di smeraldo|V, S
+Folata|V, S
+Fonte di luce lunare|V, S
+Forma ultraterrena di Tasha|V, S, M (500 mo)
+Fortezza dell’intelletto|V
+Fortezza possente|V, S, M (500 mo, consumato)
+Frattura della realtà|V, S, M
+Frecce infuocate|V, S
+Frusta di spine|V, S, M
+Frusta mentale di Tasha|V
+Fuoco lunare|V
+Gabbia dell’anima|V, S, M (100 mo)
+Ghiaccio vincolante di Rime|S, M
+Glifi collegati|V, S, M (300 mo, consumato)
+Guardiano della natura|V
+Immolazione|V
+Impulso arcano|V, S
+Inceneritore di Aganazzar|V, S, M
+Incutere paura|V
+Infestazione|V, S, M
+Infusione elementale di Songal|V, S, M (100 mo)
+Innervazione|V
+Inondazione di energia negativa|V, M
+Instillare dubbio|V, S
+Interdizione primordiale|V, S
+Inverno spietato|V
+Investitura del ghiaccio|V, S
+Investitura del vento|V, S
+Investitura della pietra|V, S
+Investitura delle fiamme|V, S
+Invulnerabilità|V, S, M (500 mo, consumato)
+Ira|V, S
+Ira della natura|V, S
+Istigare|V, S, M
+Istigare avidità|V, S, M (50 mo)
+Lama d’ombra|V, S
+Lama del disastro|V, S
+Lama di fiamma verde|S, M (0,1 mo)
+Lama roboante|S, M (0,1 mo)
+Lamento della banshee|V
+Lancia d’argento di Laeral|V, S, M (250 mo)
+Lancia psichica di Raulothim|V
+Lancio del falcione|V, S
+Lanterna degli spiriti|V, S, M
+Legame bestiale|V, S, M
+Lucubrazione di Mordenkainen|V, S
+Luminosità nauseante|V, S
+Maelstrom|V, S, M
+Maledizione dell’agonia|V, S
+Manto lunare di Alustriel|V, S, M (50 mo)
+Marchio ardente|V
+Marea funesta|V, S, M
+Melodia di disturbo|V, S
+Metamorfosi di massa|V, S, M
+Mietitura dell’anima|V, S
+Minuscolo servitore|V, S
+Minute meteore di Melf|V, S, M
+Miscuglio caustico di Tasha|V, S, M
+Modellare acqua|S
+Modellare terra|S
+Momento di prescienza|V, S
+Moneta scintillante di Jim|S, M, R
+Morso del serpente|V
+Morte e decomposizione|V
+Muro d’acqua|V, S, M
+Muro di luce|V, S, M
+Muro di sabbia|V, S, M
+Nemici in abbondanza|V, S
+Nova del caos|V
+Nova di gelo|V, S
+Nova sacra|V
+Oggetto inamovibile|V, S, M (25 mo, consumato)
+Ombra di Moil|V, S, M (150 mo)
+Omuncoli servizievoli di Deryan|V, S, M (100 mo, consumato)
+Omuncolo servitore|V, S, M (100 mo)
+Onda di marea|V, S, M
+Onda pulsante|V, S
+Onde di esaurimento|V, S, M
+Orrido avvizzimento di Abi-Dalzim|V, S, M
+Orrore psichico|V, M
+Oscurità esasperante|V, M
+Ossa della terra|V, S
+Parola d’ombra dolore|V
+Parola del potere dolore|V
+Parola del potere fortificare|V
+Parola radiosa|V, M
+Passo di Ashardalon|V, S
+Passo lontano|V
+Passo tonante|V
+Percezione delle distorsioni|V, S, M
+Pietra magica|V, S
+Pioggia di fuoco|V, S
+Pioggia di stelle|V, S, M
+Pirotecnica|V, S
+Potenza d’ebano|V, S
+Potenziare abilità|V, S
+Preghiera di sollievo|V, M
+Preghiera guidata|V
+Presa della morte|V
+Presa terrena di Maximilian|V, S, M
+Presenza regale di Yolande|V, S, M
+Prigione mentale|S
+Punizione divina|V
+Punizione splendente|V
+Puntura debilitante|V, S
+Raffica|V, S
+Raffica di spine|V
+Raggio oculare|V
+Rampicante afferrante|V, S
+Regressione mentale|V, S, M
+Richiamo infernale|V, S, M (999 mo)
+Ricrescita|V
+Rintocco dei morti|V, S
+Ritessere il fato|S
+Sangue vampirico|V
+Scaglie roventi|V, S, M
+Scarica sinaptica|V, S
+Scatto vile|V
+Scheggia mentale|V
+Sciame di palle di neve di Snilloc|V, S, M
+Sconvolgimento|V, S
+Scrittura celeste|V, S
+Scudo cacofonico|V, S
+Scudo di platino di Fizban|V, S, M (500 mo)
+Scudo divino|V
+Senno di poi|V, S, M (500 mo, consumato)
+Sfera d’acqua|V, S, M
+Sfera di tempesta|V, S
+Sfera vetriolica|V, S, M
+Sfere fulgenti di Elminster|V, S, M (1000 mo)
+Sigillo del portale|V, S, M
+Sigillo della fiamma|V
+Sigillo delle catene|V
+Sinostodweomer della Simbul|V, S
+Soccorso|V
+Soffio degli eoni|V, S
+Soffio del drago|V, S, M
+Soffio onirico|V, S
+Sogno del velo blu|V, S, M
+Sonnellino|S, M
+Spazzata azzurra|V, S
+Specchi ammalianti|V, S, M
+Spine argentate|V
+Spine demoniache|V
+Spirito della morte|V, S, M (400 mo)
+Spirito guaritore|V, S
+Spruzzo di carte|V, S, M
+Stella collassante|V
+Stella dirompente|V, S
+Stella oscura|V, S, M
+Stella sacra di Mystra|V, S
+Stormo di famigli|V, S
+Sudario spirituale|V, S
+Tasca da polso|S
+Tempesta d’ossa|V
+Tempesta di braci|V, S
+Tempesta di fuoco magico|V, S
+Tempesta radiosa di Jallarzi|V, S, M
+Tempio degli dei|V, S, M (5 mo)
+Terreno di duello|V, S, M (100 mo)
+Terreno sepolcrale|V, S, M
+Torre di Galder|V, S, M
+Trafiggere|V, S
+Tranquillità|V
+Trappola|S, M
+Trappola congelante|S
+Trappola esplosiva|S
+Trasferimento vitale|V, S
+Trasformazione demoniaca|V, S, M
+Trasformazione di Tenser|V, S, M
+Trasformazione draconica|V, S, M (500 mo)
+Trasmutare roccia|V, S, M
+Tremore della terra|V, S
+Trova cavalcatura superiore|V, S
+Tsunami|V, S
+Turbine|V, M
+Urlo psichico|S
+Vampa di fuoco magico|V, S
+Vento di interdizione|V
+Vigore arcano|V, S
+Vincolare essenza|V, S, M (250 mo, consumato)
+Vincolo alla terra|V
+Vipera di Syluné|V, S, M
+Visione degli eoni trascorsi|V, S
+Volo onirico|V, S
+Voragine gravitazionale|V, S, M
+Vuoto famelico|V, S, M
+Zona di concordia|V, S`;
 SPC.split('\n').filter(l=>l.trim()).forEach(l=>{const q=l.split('|'),sp=SPL.find(x=>x.n===q[0]);if(sp)sp.cm=q[1]});
 const STOPC=['Incapacitato','Privo di sensi','Paralizzato','Pietrificato','Stordito'];
 const CONDFX={Accecato:'Non vede: fallisce le prove che richiedono la vista. Attacchi contro di lui con vantaggio, i suoi con svantaggio.',
@@ -1508,7 +2387,121 @@ Terremoto|R15
 Campo anti-magia|A3
 Aura sacra|A9
 Pioggia di meteore|S12
-Incubo|S9`;
+Incubo|S9
+Alba|S9
+Amplificare gravità|S3
+Anello di fulmini|A3
+Appassire e fiorire|S3
+Arma sacra|S9
+Aura di elusione|A9
+Boschetto druidico|K27
+Canto funebre|A18
+Colpo di tuono|A1.5
+Colpo infernale|A3
+Coltello di ghiaccio|S1.5
+Combustione|A1.5
+Consacrazione|A4.5
+Controllare fiamme|K1.5
+Controllare venti|K30
+Creare falò|K1.5
+Deflagrazione purulenta|L18w2
+Detonazione|S18
+Devastare|L36w2
+Diavolo di polvere|S1.5
+Dispetto di Nathair|K6
+Distanza distorta|S18
+Dita di gelo|C4.5
+Drago illusorio|C18
+Elementalismo|K1.5
+Eruzione|S6
+Eruzione del vuoto|S6
+Eruzione di terra|K6
+Esplosione di spade|A1.5
+Evoca costrutti|K1.5
+Falce di gelo|C6
+Fenditura gravitazionale|L30
+Fiore di smeraldo|S3
+Fortezza possente|K36
+Ghiaccio vincolante di Rime|C9
+Impulso arcano|A3
+Inceneritore di Aganazzar|L9
+Infusione elementale di Songal|A4.5
+Inverno spietato|A9
+Investitura del ghiaccio|A3
+Investitura del vento|KS4.5
+Investitura della pietra|A4.5
+Investitura delle fiamme|L4.5
+Ira della natura|K18
+Lancia d’argento di Laeral|L36
+Lanterna degli spiriti|A18
+Luminosità nauseante|S9
+Maelstrom|S9
+Manto lunare di Alustriel|A6
+Marea funesta|S6
+Melodia di disturbo|S6
+Metamorfosi di massa|A9
+Minute meteore di Melf|A1.5
+Miscuglio caustico di Tasha|L9
+Modellare acqua|K1.5
+Modellare terra|K1.5
+Morte e decomposizione|S6
+Muro d’acqua|L9
+Muro di luce|L18
+Muro di sabbia|L9
+Nova del caos|A6
+Nova di gelo|A4.5
+Nova sacra|A9
+Ombra di Moil|A3
+Onda di marea|L9w2
+Onda pulsante|C9
+Onde di esaurimento|C18
+Orrido avvizzimento di Abi-Dalzim|K9
+Oscurità esasperante|S18
+Ossa della terra|S0.75
+Parola radiosa|A1.5
+Passo tonante|S3
+Percezione delle distorsioni|A9
+Pioggia di fuoco|S6
+Pioggia di stelle|S9
+Pirotecnica|S6
+Potenza d’ebano|A3
+Presenza regale di Yolande|A3
+Raffica di spine|A1.5
+Raggio oculare|C4.5
+Scarica sinaptica|S6
+Sciame di palle di neve di Snilloc|S1.5
+Sconvolgimento|S6
+Scudo cacofonico|A3
+Sfera d’acqua|S1.5
+Sfera di tempesta|S6
+Sfera vetriolica|S6
+Sigillo del portale|K9
+Sigillo della fiamma|S3
+Sigillo delle catene|S6
+Soffio del drago|C4.5
+Soffio onirico|C4.5
+Spazzata azzurra|A9
+Spirito guaritore|K1.5
+Spruzzo di carte|C4.5
+Stella collassante|S6
+Stella oscura|S12
+Tempesta d’ossa|A3
+Tempesta di braci|S6
+Tempesta di fuoco magico|S6
+Tempesta radiosa di Jallarzi|S3
+Terreno di duello|S4.5
+Terreno sepolcrale|K3
+Tranquillità|A18
+Trappola|S1.5
+Trappola esplosiva|S6
+Trasmutare roccia|K12
+Tremore della terra|S3
+Tsunami|L90
+Turbine|S3
+Vento di interdizione|A3
+Voragine gravitazionale|S6
+Vuoto famelico|S6
+Zona di concordia|A18`;
 const SHP={};SPSH.split('\n').filter(l=>l.trim()).forEach(l=>{const q=l.split('|'),m=q[1].match(/^(KS|K|S|C|L|R|A)([\d.]+)(?:w([\d.]+))?$/);if(m)SHP[q[0]]={t:m[1],k:+m[2],w:+(m[3]||1)}});
 const SPCOND={'Blocca persone':['Paralizzato'],'Blocca mostri':['Paralizzato'],'Paura':['Spaventato'],'Cecità/Sordità':['Accecato'],'Disegno ipnotico':['Affascinato','Incapacitato'],'Risata incontenibile di Tasha':['Prono','Incapacitato'],'Ragnatela':['Trattenuto'],'Intralciare':['Trattenuto'],'Tentacoli neri di Evard':['Trattenuto'],'Sonno':['Privo di sensi'],'Charme su persone':['Affascinato'],'Dominare persone':['Affascinato'],'Carne in pietra':['Trattenuto'],'Raggio di malattia':['Avvelenato'],'Punizione accecante':['Accecato'],'Corona di follia':['Affascinato'],'Unto':['Prono'],'Spruzzo colorato':['Accecato'],'Esplosione solare':['Accecato'],'Raggio di sole':['Accecato'],'Parola del potere: stordire':['Stordito'],'Assassino fantasmagorico':['Spaventato'],'Fame di Hadar':['Accecato'],'Esilio':['Incapacitato']};
 let CAST=null,CASTP={},CASTQ='';
@@ -1987,7 +2980,7 @@ Gnomo:{b:{INT:2},sp:7.5,t:'Scurovisione 18 m;Astuzia gnomesca: vantaggio ai TS s
 Mezzelfo:{b:{CAR:2},sp:9,t:'Aggiungi a mano +1 a due altre caratteristiche;Scurovisione 18 m;Retaggio fatato;Versatilità nelle abilità: 2 abilità a scelta;Linguaggi: Comune, Elfico e uno a scelta'},
 Mezzorco:{b:{FOR:2,COS:1},sp:9,t:'Scurovisione 18 m;Minaccioso: competenza in Intimidire;Inarrestabile: 1 volta per riposo lungo resti a 1 PF;Attacchi selvaggi: dado extra sui critici;Linguaggi: Comune, Orchesco'},
 Tiefling:{b:{CAR:2,INT:1},sp:9,t:'Scurovisione 18 m;Resistenza infernale: resistenza al fuoco;Eredità infernale: Taumaturgia, Rimprovero infernale (liv. 3), Oscurità (liv. 5), caratteristica CAR;Linguaggi: Comune, Infernale'}};
-function sls(c,lv){const a=Array(9).fill(0);let s='';if(c.k==='F')s=FULL[lv-1];else if(c.k==='H')s=HALF[lv];else if(c.k==='W')a[Math.min(5,Math.ceil(lv/2))-1]=lv<2?1:lv<11?2:lv<17?3:4;[...s].forEach((d,i)=>a[i]=+d);return a}
+function sls(c,lv){const a=Array(9).fill(0);let s='';if(c.k==='F')s=FULL[lv-1];else if(c.k==='H')s=HALF[lv];else if(c.k==='A')s=FULL[Math.ceil(lv/2)-1];else if(c.k==='W')a[Math.min(5,Math.ceil(lv/2))-1]=lv<2?1:lv<11?2:lv<17?3:4;[...s].forEach((d,i)=>a[i]=+d);return a}
 function syncSl(p){const c=CL[p.x.cls];if(!c)return;p.sl=sls(c,Math.min(20,Math.max(1,+p.lv||1)));p.su=p.su.map((u,i)=>Math.min(u,p.sl[i]));p.sl.forEach((v,i)=>{const e=$('sl-'+p.id+'-'+i);if(e)e.value=v});save()}
 function raut(id){const e=$('au-'+id);if(e)e.innerHTML=aut(P_(id))}
 function bld(id,k,v){const p=P_(id),x=p.x;x[k]=v;
@@ -2099,6 +3092,10 @@ Object.assign(SUBF,{
 13|Velo psichico: azione, invisibile 1 ora o fino a quando infliggi danni
 17|Lacerare la mente: dopo Attacco furtivo, TS SAG o stordito 1 minuto`
 });
+// Aggiunte 1.4.0: classi, sottoclassi e privilegi da classi.json (solo voci nuove)
+Object.assign(CL,{"Artefice": {"d": "d8", "sv": "COS,INT", "k": "A", "sa": "INT", "ct": [2, 2, 3], "pr": "INT", "p": "Armature: leggere, medie, scudi. Armi: semplici, armi da fuoco (opzionale). Attrezzi: arnesi da scasso, strumenti da inventore, 1 tipo di strumenti da artigiano a scelta. 2 abilità tra Arcano, Storia, Indagare, Medicina, Natura, Percezione, Rapidità di Mano.", "f": "1|Regola opzionale: competenza nelle armi da fuoco (opzionale): Ottieni la competenza opzionale prevista dalla campagna.\n1|Armeggiare magico: Infondi piccoli effetti magici in oggetti comuni.\n1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n2|Infondere oggetto: Applichi infusioni a oggetti non magici.\n3|Specialista artefice: Scegli una specializzazione da artefice.\n3|Lo strumento giusto: Crei gli strumenti da artigiano che ti occorrono.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Privilegio dello specialista: Progredisci nella specializzazione da artefice.\n6|Maestria negli strumenti: Raddoppi la competenza nelle prove con attrezzi conosciuti.\n7|Lampo di genio: Aiuti una prova o un TS aggiungendo Intelligenza.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Privilegio dello specialista: Progredisci nella specializzazione da artefice.\n10|Esperto di oggetti magici: Crei oggetti più rapidamente e aumenti le sintonie disponibili.\n11|Oggetto immagazzina-incantesimi: Immagazzini un incantesimo in un oggetto utilizzabile da altri.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Sapiente degli oggetti magici: Aumenti il limite di sintonia e superi restrizioni sugli oggetti.\n15|Privilegio dello specialista: Progredisci nella specializzazione da artefice.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Maestro degli oggetti magici: Puoi mantenere sei sintonie.\n19|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n20|Anima dell’artificio: Gli oggetti magici rafforzano le tue difese e possono salvarti a 0 PF.", "s": {"n": "Alchimista", "f": "3|Incantesimi della sottoclasse: Ottieni magie aggiuntive da alchimista.\n3|Elisir sperimentale: Prepari elisir con effetti variabili.\n3|Competenza negli strumenti: Competenze aggiuntive della specializzazione — scorte da alchimista.\n5|Sapiente alchemico: Potenzia cure e danni alchemici.\n9|Reagenti rigeneranti: Gli elisir conferiscono anche PF temporanei.\n15|Padronanza chimica: Resisti ad agenti nocivi e ottieni cure avanzate."}}, "Artefice (2024)": {"d": "d8", "sv": "COS,INT", "k": "A", "sa": "INT", "ct": [2, 2, 3], "p": "Armature: leggere, medie, scudi. Armi: semplici. Attrezzi: arnesi da scasso, strumenti da inventore, 1 tipo di strumenti da artigiano a scelta. 2 abilità tra Arcano, Storia, Indagare, Medicina, Natura, Percezione, Rapidità di Mano.", "f": "1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n1|Magia dell’inventore: Produci piccoli strumenti ed effetti magici.\n2|Replicare oggetto magico: Riproduci oggetti magici da progetti conosciuti.\n3|Sottoclasse da artefice: Scegli una specializzazione da artefice.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Privilegio di sottoclasse: Applica i privilegi della specializzazione per questo livello.\n6|Inventore di oggetti magici: Manipoli l’energia degli oggetti replicati.\n7|Lampo di genio: Aiuti una prova o un TS aggiungendo Intelligenza.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Privilegio di sottoclasse: Applica i privilegi della specializzazione per questo livello.\n10|Esperto di oggetti magici: Crei oggetti più rapidamente e aumenti le sintonie disponibili.\n11|Oggetto immagazzina-incantesimi: Immagazzini un incantesimo in un oggetto utilizzabile da altri.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Artificio avanzato: Migliori la sintonia e la gestione degli oggetti magici.\n15|Privilegio di sottoclasse: Applica i privilegi della specializzazione per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Maestro degli oggetti magici: Puoi mantenere sei sintonie.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Anima dell’artificio: Gli oggetti magici rafforzano le tue difese e possono salvarti a 0 PF.", "s": {"n": "Alchimista", "f": "3|Incantesimi della sottoclasse: Ottieni magie aggiuntive da alchimista.\n3|Elisir sperimentale: Prepari elisir con effetti variabili.\n3|Ferri del mestiere: Competenze aggiuntive della specializzazione — borsa da erborista, scorte da alchimista.\n5|Sapiente alchemico: Potenzia cure e danni alchemici.\n9|Reagenti rigeneranti: Gli elisir conferiscono anche PF temporanei.\n15|Padronanza chimica: Resisti ad agenti nocivi e ottieni cure avanzate."}}, "Barbaro (2024)": {"d": "d12", "sv": "FOR,COS", "k": "", "p": "Armature: leggere, medie, scudi. Armi: semplici, da guerra. 2 abilità tra Addestrare Animali, Atletica, Intimidire, Natura, Percezione, Sopravvivenza.", "f": "1|Ira: Entri in ira per resistere ai colpi e infliggere danni aggiuntivi.\n1|Difesa senza armatura: Senza armatura calcoli la CA come 10 + Destrezza + Costituzione, anche con scudo.\n1|Padronanza delle armi: Sfrutti le proprietà di maestria delle armi scelte.\n2|Percezione del pericolo: Ottieni vantaggio sui TS di Destrezza nelle situazioni previste.\n2|Attacco spericolato: Attacchi con vantaggio esponendoti agli attacchi avversari.\n3|Sottoclasse da barbaro: Scegli il cammino del barbaro.\n3|Conoscenza primordiale: Ampli le competenze nelle abilità.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n5|Movimento veloce: Aumenti la velocità senza armatura pesante.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n7|Istinto ferino: Ottieni vantaggio all’iniziativa.\n7|Balzo istintivo: Ti muovi quando entri in ira.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Colpo brutale: Rinunci al vantaggio per danni ed effetti aggiuntivi.\n10|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n11|Ira implacabile: Un TS di Costituzione può tenerti in piedi a 0 PF.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Colpo brutale migliorato: Potenzi i danni o le opzioni del colpo brutale.\n14|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n15|Ira persistente: Diventa più difficile interrompere l’ira.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Colpo brutale migliorato: Potenzi i danni o le opzioni del colpo brutale.\n18|Forza indomita: La Forza stabilisce un minimo per le prove di Forza.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Campione primordiale: Aumenti Forza e Costituzione oltre i limiti abituali.", "s": {"n": "Cammino del Berserker", "f": "3|Frenesia: Durante l’ira un attacco irruento può infliggere danni aggiuntivi.\n6|Ira irrefrenabile: L’ira protegge da charme e paura.\n10|Rappresaglia: Reagisci a un danno con un colpo.\n14|Presenza intimidatoria: Spaventi i nemici con la tua presenza."}}, "Bardo (2024)": {"d": "d8", "sv": "DES,CAR", "k": "F", "sa": "CAR", "ct": [2, 3, 4], "p": "Armature: leggere. Armi: semplici. Attrezzi: 3 strumenti musicali a scelta. 3 abilità tra Acrobazia, Addestrare Animali, Arcano, Atletica, Inganno, Storia, Intuizione, Intimidire, Indagare, Medicina, Natura, Percezione, Intrattenere, Persuasione, Religione, Rapidità di Mano, Furtività, Sopravvivenza.", "f": "1|Ispirazione bardica: Concedi un dado da aggiungere a un tiro di un alleato.\n1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n2|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n2|Factotum: Aggiungi metà competenza a prove non competenti.\n3|Sottoclasse da bardo: Scegli il collegio bardico.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Fonte di ispirazione: Recuperi ispirazioni anche con un riposo breve.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n7|Controfascino: Contrasti charme e paura con una performance.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n10|Segreti magici: Accedi a incantesimi di altre classi.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Ispirazione superiore: Recuperi ispirazione all’iniziativa se ne hai poca.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Parole della creazione: Potenzi le parole del potere di guarigione e morte.", "s": {"n": "Collegio degli Spiriti", "f": "3|Medium: Canalizzi conoscenze dei defunti.\n3|Spiriti dall’aldilà: Invochi spiriti mentre ispiri gli alleati.\n6|Canalizzazione potenziata: Rafforzi i benefici della canalizzazione.\n14|Connessione mistica: Scegli tra più racconti spirituali."}}, "Chierico (2024)": {"d": "d8", "sv": "SAG,CAR", "k": "F", "sa": "SAG", "ct": [3, 4, 5], "p": "Armature: leggere, medie, scudi. Armi: semplici. 2 abilità tra Storia, Intuizione, Medicina, Persuasione, Religione.", "f": "1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n1|Ordine divino: Scegli tra vocazione marziale e taumaturgica.\n2|Incanalare divinità: Canalizzi potere sacro per produrre effetti di classe o dominio.\n3|Sottoclasse da chierico: Scegli il dominio divino.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Bruciare non morti: Lo scacciare infligge anche danni radiosi.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n7|Colpi benedetti: Potenzi attacchi o trucchetti con energia divina.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n10|Intervento divino: Chiedi alla divinità di intervenire magicamente.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Colpi benedetti migliorati: Aumenti il beneficio dei colpi benedetti.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Intervento divino superiore: L’intervento può produrre Desiderio.", "s": {"n": "Dominio della Conoscenza", "f": "3|Benedizioni della conoscenza: Ottieni linguaggi e maestria nel sapere.\n3|Incantesimi della sottoclasse: Prepari magie della Conoscenza.\n3|Magia mentale: Canalizzi divinità per accedere a una magia.\n6|Mente libera: Comunichi telepaticamente con più creature.\n17|Prescienza divina: Prevedi gli eventi per ottenere vantaggi."}}, "Combattente (gregario)": {"d": "—", "sv": "", "k": "", "p": "Armature: leggere, medie, pesanti, scudi (se umanoide o con un’arma semplice o da guerra nella scheda). Armi: semplici e da guerra (se umanoide o con un’arma semplice o da guerra nella scheda). 2 abilità tra Acrobazia, Addestrare Animali, Atletica, Intimidire, Natura, Percezione, Sopravvivenza. Usa il dado vita della creatura di partenza e aggiungi queste competenze alle sue. Tiro salvezza: Forza o Destrezza o Costituzione (una a scelta).", "f": "1|Classe da gregario: Applichi la progressione da gregario alla creatura di partenza.\n1|Competenze bonus: Aggiungi le competenze fornite dalla specializzazione.\n1|Ruolo marziale: Scegli un ruolo offensivo o difensivo.\n2|Recuperare energie: Recuperi PF con una riserva personale di energia.\n3|Critico migliorato: Ottieni un critico anche con 19 naturale.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n6|Attacco extra: Attacchi due volte con l’azione Attacco.\n7|Prontezza in battaglia: Ottieni vantaggio all’iniziativa.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n10|Difesa migliorata: Aumenti la CA di 1.\n11|Indomabile: Ripeti un tiro salvezza fallito.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n15|Attacco extra migliorato: Aumenti gli attacchi per azione.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Indomabile migliorato: Ottieni un ulteriore uso di Indomito.\n19|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n20|Recuperare energie migliorato: Potenzi il recupero di PF.", "s": {"n": "Nessuna sottoclasse", "f": "1|Questa classe non ha sottoclassi."}}, "Druido (2024)": {"d": "d8", "sv": "INT,SAG", "k": "F", "sa": "SAG", "ct": [2, 3, 4], "p": "Armature: leggere, scudi. Armi: semplici. Attrezzi: borsa da erborista. 2 abilità tra Arcano, Addestrare Animali, Intuizione, Medicina, Natura, Percezione, Religione, Sopravvivenza.", "f": "1|Druidico: Apprendi il linguaggio segreto dei druidi.\n1|Ordine primordiale: Scegli una vocazione marziale o magica.\n1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n2|Compagno selvatico: Evochi un famiglio tramite la magia naturale.\n2|Forma selvatica: Assumi la forma di una bestia.\n3|Sottoclasse da druido: Scegli il circolo druidico.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Rinascita selvaggia: Converti slot e usi di Forma Selvatica.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n7|Furia elementale: Potenzi trucchetti o colpi con energia naturale.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n10|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n15|Furia elementale migliorata: Migliori la portata o il danno della furia elementale.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Incantesimi bestiali: Lanci molti incantesimi in forma animale.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Arcidruido: Potenzi al massimo Forma Selvatica e magia druidica.", "s": {"n": "Circolo del Mare", "f": "3|Incantesimi della sottoclasse: Prepari magie marine.\n3|Ira del mare: Un’aura tempestosa respinge i nemici.\n6|Affinità acquatica: Migliori il nuoto e l’aura marina.\n10|Nato dalla tempesta: Voli all’aperto.\n14|Dono oceanico: Condividi il potere del mare con altri."}}, "Esperto (gregario)": {"d": "—", "sv": "", "k": "", "p": "Armature: leggere. Armi: semplici (se umanoide o con un’arma semplice o da guerra nella scheda). Attrezzi: 2 a scelta (se umanoide o con un’arma semplice o da guerra nella scheda). 5 abilità tra Acrobazia, Addestrare Animali, Arcano, Atletica, Inganno, Storia, Intuizione, Intimidire, Indagare, Medicina, Natura, Percezione, Intrattenere, Persuasione, Religione, Rapidità di Mano, Furtività, Sopravvivenza. Usa il dado vita della creatura di partenza e aggiungi queste competenze alle sue. Tiro salvezza: Destrezza o Intelligenza o Carisma (una a scelta).", "f": "1|Classe da gregario: Applichi la progressione da gregario alla creatura di partenza.\n1|Competenze bonus: Aggiungi le competenze fornite dalla specializzazione.\n1|Servizievole: Puoi aiutare come azione bonus.\n2|Azione scaltra: Scatti, ti disimpegni o ti nascondi come azione bonus.\n3|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n6|Colpo coordinato: Combini aiuto e attacco a distanza.\n7|Elusione: Eviti o dimezzi i danni legati ai TS di Destrezza.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n10|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n11|Aiuto ispiratore: Aggiungi un dado ai tiri di chi aiuti.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Talento affidabile: Applichi un minimo di 10 al d20 per prove competenti.\n15|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Mente acuta: Rafforzi i TS mentali.\n19|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n20|Aiuto ispiratore migliorato: Aumenti il dado di aiuto.", "s": {"n": "Nessuna sottoclasse", "f": "1|Questa classe non ha sottoclassi."}}, "Guerriero (2024)": {"d": "d10", "sv": "FOR,COS", "k": "", "p": "Armature: leggere, medie, pesanti, scudi. Armi: semplici, da guerra. 2 abilità tra Acrobazia, Addestrare Animali, Atletica, Storia, Intuizione, Intimidire, Persuasione, Percezione, Sopravvivenza.", "f": "1|Stile di combattimento: Scegli uno stile di combattimento.\n1|Recuperare energie: Recuperi PF con una riserva personale di energia.\n1|Padronanza delle armi: Sfrutti le proprietà di maestria delle armi scelte.\n2|Azione impetuosa: Ottieni un’azione aggiuntiva nel turno.\n2|Mente tattica: Spendi Recuperare Energie per migliorare una prova fallita.\n3|Sottoclasse da guerriero: Scegli l’archetipo marziale.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n5|Spostamento tattico: Recuperare Energie consente anche movimento protetto.\n6|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n7|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Indomabile: Ripeti un tiro salvezza fallito.\n9|Maestro tattico: Puoi sostituire alcune proprietà di maestria.\n10|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n11|Due attacchi extra: Effettui tre attacchi con l’azione Attacco.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Indomabile: Ripeti un tiro salvezza fallito.\n13|Attacchi studiati: Dopo un attacco mancato ottieni vantaggio contro la stessa vittima.\n14|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n15|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Azione impetuosa: Ottieni un’azione aggiuntiva nel turno.\n17|Indomabile: Ripeti un tiro salvezza fallito.\n18|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Tre attacchi extra: Effettui quattro attacchi con l’azione Attacco.", "s": {"n": "Alfiere", "f": "3|Recupero di gruppo: Condividi il recupero con gli alleati.\n3|Inviato cavalleresco: Acquisisci capacità diplomatiche cavalleresche.\n7|Tattiche di squadra: Coordini azioni con gli alleati.\n10|Impeto di raccolta: Azione Impetuosa mobilita la squadra.\n15|Resilienza condivisa: Condividi la resistenza ai fallimenti.\n18|Comandante ispiratore: Potenzi le capacità di comando."}}, "Incantatore (gregario)": {"d": "—", "sv": "", "k": "", "p": "Armature: leggere. Armi: semplici (se umanoide o con un’arma semplice o da guerra nella scheda). 2 abilità tra Arcano, Storia, Intuizione, Indagare, Medicina, Intrattenere, Persuasione, Religione. Usa il dado vita della creatura di partenza e aggiungi queste competenze alle sue. Tiro salvezza: Intelligenza o Saggezza o Carisma (una a scelta).", "f": "1|Classe da gregario: Applichi la progressione da gregario alla creatura di partenza.\n1|Competenze bonus: Aggiungi le competenze fornite dalla specializzazione.\n1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n6|Trucchetti potenti: Aggiungi il modificatore magico ai danni dei trucchetti.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Incantesimi potenziati: Potenzi i danni di determinati incantesimi.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n20|Lancio concentrato: Mantieni più facilmente la concentrazione.", "s": {"n": "Nessuna sottoclasse", "f": "1|Questa classe non ha sottoclassi."}}, "Ladro (2024)": {"d": "d8", "sv": "DES,INT", "k": "", "p": "Armature: leggere. Armi: semplici, da guerra con proprietà leggera o accurata. Attrezzi: arnesi da scasso. 4 abilità tra Acrobazia, Atletica, Inganno, Intuizione, Intimidire, Indagare, Percezione, Persuasione, Rapidità di Mano, Furtività.", "f": "1|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n1|Attacco furtivo: Una volta per turno infliggi danni extra con attacchi idonei.\n1|Gergo ladresco: Comunichi con il gergo segreto dei ladri.\n1|Padronanza delle armi: Sfrutti le proprietà di maestria delle armi scelte.\n2|Azione scaltra: Scatti, ti disimpegni o ti nascondi come azione bonus.\n3|Sottoclasse da ladro: Scegli l’archetipo del ladro.\n3|Mira salda: Rinunci al movimento per ottenere vantaggio all’attacco.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Colpo astuto: Sacrifichi dadi furtivi per effetti tattici.\n5|Schivata prodigiosa: Dimezzi con una reazione il danno di un attacco visibile.\n6|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n7|Elusione: Eviti o dimezzi i danni legati ai TS di Destrezza.\n7|Talento affidabile: Applichi un minimo di 10 al d20 per prove competenti.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n10|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n11|Colpo astuto migliorato: Combini due effetti di colpo astuto.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n14|Colpi subdoli: Sblocchi effetti furtivi più potenti.\n15|Mente sfuggente: Rafforzi la competenza nei TS mentali.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n18|Inafferrabile: Impedisci il vantaggio agli attacchi contro di te.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Colpo di fortuna: Trasformi un fallimento decisivo in successo.", "s": {"n": "Assassino", "f": "3|Attrezzi dell’assassino: Competenze aggiuntive della specializzazione — trucchi per il camuffamento, strumenti da avvelenatore.\n3|Assassinare: Potenzi il primo assalto contro chi deve ancora agire.\n9|Esperto infiltratore: Costruisci identità di copertura.\n13|Avvelenare armi: Potenzi il colpo avvelenato.\n17|Colpo mortale: Un agguato riuscito può raddoppiare i danni."}}, "Mago (2024)": {"d": "d6", "sv": "INT,SAG", "k": "F", "sa": "INT", "ct": [3, 4, 5], "p": "Armi: semplici. 2 abilità tra Arcano, Storia, Intuizione, Indagare, Medicina, Natura, Religione.", "f": "1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n1|Adepto dei rituali: Celebri rituali dal libro senza prepararli.\n1|Recupero arcano: Recuperi slot durante un riposo breve.\n2|Studioso: Ottieni maestria in un’abilità di studio.\n3|Sottoclasse da mago: Scegli la tradizione arcana.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Memorizzare incantesimo: Cambi un incantesimo preparato dopo un riposo breve.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n10|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Padronanza degli incantesimi: Lanci incantesimi selezionati di basso livello senza slot.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Incantesimi distintivi: Ottieni due magie distintive di 3° con lanci gratuiti.", "s": {"n": "Abiuratore", "f": "3|Sapiente di abiurazione: Faciliti lo studio delle abiurazioni.\n3|Interdizione arcana: Generi una riserva protettiva che assorbe danni.\n6|Interdizione proiettata: Estendi la protezione a un alleato.\n10|Spezza-incantesimi: Le cure possono spezzare magie ostili.\n14|Resistenza agli incantesimi: Resisti agli incantesimi ostili."}}, "Mistico (playtest)": {"d": "d8", "sv": "INT,SAG", "k": "", "p": "Armature: leggere. Armi: semplici. 2 abilità tra Arcano, Storia, Intuizione, Medicina, Natura, Percezione, Religione. Usa punti psi e discipline basate su Intelligenza.", "f": "1|Psionica: Manifesti poteri mentali usando punti psi.\n1|Discipline e talenti psionici: Apprendi discipline e talenti psionici.\n1|Usare una disciplina: Applichi costi e concentrazione delle discipline.\n1|Ordine mistico: Scegli l’ordine mistico.\n2|Recupero mistico: Recuperi PF spendendo punti psi.\n2|Telepatia: Comunichi mentalmente con altre creature.\n3|Privilegio dell’ordine: Progredisci nell’ordine mistico.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n4|Forza della mente: Cambi la competenza in un TS mentale.\n6|Privilegio dell’ordine: Progredisci nell’ordine mistico.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n8|Psionica potente (1d8): Aggiungi 1d8 psichici a un colpo e potenzi talenti.\n10|Potere consumante: Spendi vitalità al posto dei punti psi.\n11|Padronanza psionica (1/giorno): Ottieni una riserva speciale di punti psi una volta al giorno.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Padronanza psionica (2/giorno): Attivi la maestria due volte al giorno.\n14|Privilegio dell’ordine: Progredisci nell’ordine mistico.\n14|Psionica potente (2d8): Il danno psichico aggiuntivo sale a 2d8.\n15|Padronanza psionica (3/giorno): Attivi la maestria tre volte al giorno.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Padronanza psionica (4/giorno): Attivi la maestria quattro volte al giorno.\n19|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n20|Corpo psionico: Il corpo psionico resiste al danno e trascende la morte.", "s": {"n": "Ordine dei Risvegliati", "f": "1|Talento risvegliato: Acquisisci abilità aggiuntive.\n1|Discipline bonus: Impari discipline psioniche aggiuntive.\n3|Indagine psionica: Leggi impronte psichiche negli oggetti.\n6|Impeto psionico: Ostacoli i TS contro discipline mentali.\n14|Forma spettrale: Assumi una forma incorporea."}}, "Monaco (2024)": {"d": "d8", "sv": "FOR,DES", "k": "", "p": "Armi: semplici, da guerra con proprietà leggera. Attrezzi: 1 strumento musicale o tipo di strumenti da artigiano a scelta. 2 abilità tra Acrobazia, Atletica, Storia, Intuizione, Religione, Furtività.", "f": "1|Arti marziali: Migliori attacchi senz’armi e con armi da monaco.\n1|Difesa senza armatura: Senza armatura calcoli la CA come 10 + Destrezza + Saggezza, senza scudo.\n2|Concentrazione del monaco: Spendi punti focus per tecniche di combattimento.\n2|Movimento senza armatura: Aumenti la velocità senza armatura né scudo.\n2|Metabolismo prodigioso: Recuperi focus e PF all’iniziativa.\n3|Deviare attacchi: Riduci i danni fisici di un attacco e puoi deviarlo.\n3|Sottoclasse da monaco: Scegli la tradizione monastica.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n4|Caduta lenta: Riduci i danni da caduta.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n5|Colpo stordente: Il colpo può stordire il bersaglio.\n6|Colpi potenziati: I colpi senz’armi possono infliggere danni da forza.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n7|Elusione: Eviti o dimezzi i danni legati ai TS di Destrezza.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Movimento acrobatico: Corri su pareti e liquidi durante il movimento.\n10|Concentrazione accresciuta: Potenzi le tecniche di base del focus.\n10|Autoguarigione: Rimuovi condizioni negative da te stesso.\n11|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Deviare energia: Devii anche danni di natura energetica.\n14|Sopravvissuto disciplinato: Ottieni competenza in tutti i TS e puoi ripeterli.\n15|Concentrazione perfetta: Recuperi focus all’iniziativa quando ne hai poco.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n18|Difesa superiore: Spendi focus per resistere a quasi tutti i danni.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Corpo e mente: Aumenti Destrezza e Saggezza oltre i limiti normali.", "s": {"n": "Guerriero degli Elementi", "f": "3|Sintonia elementale: Estendi i colpi con energia elementale.\n3|Manipolare gli elementi: Controlli piccoli fenomeni elementali.\n6|Esplosione elementale: Scateni un’esplosione a distanza.\n11|Andatura degli elementi: Guadagni volo e nuoto durante la sintonia.\n17|Epitome elementale: Massimizzi mobilità, resistenza e danni elementali."}}, "Paladino (2024)": {"d": "d10", "sv": "SAG,CAR", "k": "A", "sa": "CAR", "p": "Armature: leggere, medie, pesanti, scudi. Armi: semplici, da guerra. 2 abilità tra Atletica, Intuizione, Intimidire, Medicina, Persuasione, Religione.", "f": "1|Imposizione delle mani: Usi una riserva di guarigione tramite il tocco.\n1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n1|Padronanza delle armi: Sfrutti le proprietà di maestria delle armi scelte.\n2|Stile di combattimento: Scegli uno stile di combattimento.\n2|Punizione del paladino: Prepari Punizione divina e ottieni un lancio gratuito.\n3|Incanalare divinità: Canalizzi potere sacro per produrre effetti di classe o dominio.\n3|Sottoclasse da paladino: Scegli il giuramento sacro.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n5|Destriero fedele: Richiami una cavalcatura fedele.\n6|Aura di protezione: Aggiungi Carisma ai TS tuoi e degli alleati vicini.\n7|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Abiurare nemici: Incanali energia per spaventare e limitare i nemici.\n10|Aura di coraggio: Proteggi dalla paura chi è nell’aura.\n11|Colpi radiosi: Aggiungi danni radiosi ai colpi ravvicinati.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Tocco ristoratore: Spendi la riserva curativa per rimuovere condizioni.\n15|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n18|Espansione dell’aura: Estendi il raggio delle aure.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.", "s": {"n": "Giuramento degli Antichi", "f": "3|Ira della natura: Vincoli una creatura con rampicanti.\n3|Incantesimi della sottoclasse: Prepari magie degli Antichi.\n7|Aura di interdizione: Proteggi dagli effetti magici indicati.\n15|Sentinella immortale: Eviti di cadere e rallenti l’invecchiamento.\n20|Campione antico: Assumi una forma rigenerante di custode naturale."}}, "Ranger (2024)": {"d": "d10", "sv": "FOR,DES", "k": "A", "sa": "SAG", "p": "Armature: leggere, medie, scudi. Armi: semplici, da guerra. 3 abilità tra Addestrare Animali, Atletica, Intuizione, Indagare, Natura, Percezione, Furtività, Sopravvivenza.", "f": "1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n1|Nemico prescelto: Prepari Marchio del cacciatore e ottieni lanci gratuiti.\n1|Padronanza delle armi: Sfrutti le proprietà di maestria delle armi scelte.\n2|Esploratore abile: Sviluppi capacità di esplorazione e competenza.\n2|Stile di combattimento: Scegli uno stile di combattimento.\n3|Sottoclasse da ranger: Scegli la specializzazione del ranger.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n6|Vagabondo: Migliori velocità, scalata e nuoto.\n7|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Maestria: Raddoppi il bonus di competenza nelle scelte ammesse.\n10|Instancabile: Ottieni PF temporanei e recuperi dalla stanchezza.\n11|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Cacciatore implacabile: I danni non interrompono la concentrazione sul marchio.\n14|Velo della natura: Diventi brevemente invisibile.\n15|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Cacciatore preciso: Hai vantaggio agli attacchi contro la preda marchiata.\n18|Sensi ferini: Percepisci nemici anche senza vederli.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Sterminatore: Infliggi danni aggiuntivi alle prede favorite.", "s": {"n": "Cacciatore", "f": "3|Sapienza del cacciatore: Scopri difese e vulnerabilità della preda.\n3|Preda del cacciatore: Scegli una tattica offensiva.\n7|Tattiche difensive: Scegli una difesa specializzata.\n11|Preda superiore del cacciatore: Potenzi le tecniche offensive del cacciatore.\n15|Difesa superiore del cacciatore: Ottieni difese avanzate."}}, "Scriba delle Rune (playtest)": {"d": "d8", "sv": "", "k": "", "p": "Attrezzi: strumenti da calligrafo, strumenti da muratore, strumenti da intagliatore.", "f": "1|Sapienza runica: Apprendi i segreti della prima runa maestra e ne sblocchi le proprietà tramite sintonia.\n1|Magia runica: Usi gli slot per potenziare le rune. Non apprendi incantesimi dalla classe.\n2|Scoperta runica: Scegli una nuova runa rara e impara a entrarvi in sintonia meditando senza possederne la runa maestra.\n3|Scoperta runica: Scegli una nuova runa rara e impara a entrarvi in sintonia meditando senza possederne la runa maestra.\n4|Runa vivente: Dopo un riposo lungo distribuisci due punti fra una o due caratteristiche. Puoi cambiare scelta al riposo successivo.\n5|Scoperta runica: Scegli una nuova runa rara e impara a entrarvi in sintonia meditando senza possederne la runa maestra.\n5|Maestria runica: Una runa in sintonia non conta ai fini del limite di oggetti magici.", "s": {"n": "Nessuna sottoclasse", "f": "1|Questa classe non ha sottoclassi."}}, "Stregone (2024)": {"d": "d6", "sv": "COS,CAR", "k": "F", "sa": "CAR", "ct": [4, 5, 6], "p": "Armi: semplici. 2 abilità tra Arcano, Inganno, Intuizione, Intimidire, Persuasione, Religione.", "f": "1|Incantesimi: Lanci incantesimi con la caratteristica indicata dalla classe.\n1|Stregoneria innata: Risvegli la magia innata per potenziare gli incantesimi.\n2|Fonte di magia: Ottieni punti stregoneria e conversione degli slot.\n2|Metamagia: Modifichi il lancio spendendo punti stregoneria.\n2|Opzioni di metamagia: Scegli opzioni per alterare gli incantesimi.\n3|Sottoclasse da stregone: Scegli l’origine del potere magico.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n5|Recupero stregonesco: Recuperi punti stregoneria con il riposo.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n7|Stregoneria incarnata: Combini più opzioni di metamagia durante la magia innata.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n10|Metamagia: Modifichi il lancio spendendo punti stregoneria.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n14|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Metamagia: Modifichi il lancio spendendo punti stregoneria.\n18|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Apoteosi arcana: Usi metamagia gratuita durante la magia innata.", "s": {"n": "Stregoneria Aberrante", "f": "3|Incantesimi della sottoclasse: Apprendi magie psioniche.\n3|Linguaggio telepatico: Crei un collegamento mentale.\n6|Stregoneria psionica: Lanci magie psioniche con punti stregoneria.\n6|Difese psichiche: Resisti ai danni psichici e al controllo.\n14|Rivelazione nella carne: Modifichi il corpo per adattarlo.\n18|Implosione distorcente: Ti teletrasporti attirando i nemici."}}, "Warlock (2024)": {"d": "d8", "sv": "SAG,CAR", "k": "W", "sa": "CAR", "ct": [2, 3, 4], "p": "Armature: leggere. Armi: semplici. 2 abilità tra Arcano, Inganno, Storia, Intimidire, Indagare, Natura, Religione.", "f": "1|Suppliche occulte: Apprendi suppliche occulte.\n1|Magia del patto: Ottieni slot del patto recuperabili con riposo breve.\n1|Opzioni di suppliche occulte: Selezioni potenziamenti occulti.\n2|Astuzia magica: Un rito breve ripristina parte degli slot del patto.\n3|Sottoclasse da warlock: Scegli il patrono ultraterreno.\n4|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n6|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n8|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n9|Contattare il patrono: Interroghi magicamente il tuo patrono.\n10|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n11|Arcanum mistico: Lanci una magia di 6° livello senza slot una volta per riposo lungo.\n12|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n13|Arcanum mistico: Lanci una magia di 7° livello senza slot una volta per riposo lungo.\n14|Privilegio di sottoclasse: Applica i privilegi della sottoclasse per questo livello.\n15|Arcanum mistico: Lanci una magia di 8° livello senza slot una volta per riposo lungo.\n16|Aumento dei punteggi di caratteristica: Aumenti le caratteristiche o scegli un talento consentito.\n17|Arcanum mistico: Lanci una magia di 9° livello senza slot una volta per riposo lungo.\n19|Dono epico: Scegli un dono epico o un altro talento ammesso.\n20|Maestro occulto: Ripristini tutti gli slot del patto con un rito.", "s": {"n": "Patrono Arcifata", "f": "3|Incantesimi della sottoclasse: Prepari magie dell’arcifata.\n3|Passi fatati: Accedi a teletrasporti con effetti fatati.\n6|Fuga nebbiosa: Diventi invisibile e ti teletrasporti dopo un danno.\n10|Difese seducenti: Resisti allo charme e lo ritorci.\n14|Magia stregante: Combini magie di illusione o ammaliamento e teletrasporto."}}});
+(function(){const A={"Artefice": "Armaiolo|Tasha;Artigliere|Tasha;Fabbro da Battaglia|Tasha", "Artefice (2024)": "Armaiolo|Eberron 2025;Artigliere|Eberron 2025;Cartografo|Eberron 2025;Fabbro da Battaglia|Eberron 2025;Rianimatore|RHW", "Barbaro (2024)": "Cammino del Cuore Selvaggio|MdG 2024;Cammino dello Zelota|MdG 2024;Cammino dell’Albero del Mondo|MdG 2024", "Bardo (2024)": "Collegio del Fascino|MdG 2024;Collegio del Valore|MdG 2024;Collegio della Danza|MdG 2024;Collegio della Luna|Eroi di Faerûn;Collegio della Sapienza|MdG 2024", "Chierico": "Dominio della Conoscenza (Amonkhet)|Plane Shift Amonkhet;Dominio della Forza (Amonkhet)|Plane Shift Amonkhet;Dominio della Solidarietà (Amonkhet)|Plane Shift Amonkhet;Dominio dello Zelo (Amonkhet)|Plane Shift Amonkhet;Dominio dell’Ambizione (Amonkhet)|Plane Shift Amonkhet", "Chierico (2024)": "Dominio della Guerra|MdG 2024;Dominio della Luce|MdG 2024;Dominio della Tomba|RHW;Dominio della Vita|MdG 2024;Dominio dell’Arcano|AU;Dominio dell’Inganno|MdG 2024", "Druido (2024)": "Circolo della Luna|MdG 2024;Circolo della Terra|MdG 2024;Circolo delle Stelle|MdG 2024", "Guerriero (2024)": "Arciere Arcano|AU;Campione|MdG 2024;Cavaliere Mistico|MdG 2024;Guerriero Psionico|MdG 2024;Maestro di Battaglia|MdG 2024", "Ladro (2024)": "Erede dei Tre|Eroi di Faerûn;Fantasma|RHW;Furfante|MdG 2024;Lama dell’Anima|MdG 2024;Mistificatore Arcano|MdG 2024", "Mago": "Canto della Lama|Tasha", "Mago (2024)": "Ammaliatore|AU;Cantore della Lama|Eroi di Faerûn;Divinatore|MdG 2024;Evocatore|AU;Illusionista|MdG 2024;Invocatore|MdG 2024;Necromante|AU;Trasmutatore|AU", "Mistico (playtest)": "Ordine dei Wu Jen|Arcani Rivelati (playtest);Ordine del Nomade|Arcani Rivelati (playtest);Ordine della Lama dell’Anima|Arcani Rivelati (playtest);Ordine dell’Avatar|Arcani Rivelati (playtest);Ordine dell’Immortale|Arcani Rivelati (playtest)", "Monaco (2024)": "Guerriero della Mano Aperta|MdG 2024;Guerriero della Misericordia|MdG 2024;Guerriero delle Arti Mistiche|AU;Guerriero dell’Ombra|MdG 2024", "Paladino (2024)": "Giuramento dei Geni Nobili|Eroi di Faerûn;Giuramento di Devozione|MdG 2024;Giuramento di Gloria|MdG 2024;Giuramento di Vendetta|MdG 2024", "Ranger (2024)": "Cacciatore delle Tenebre|MdG 2024;Custode del Vuoto|RHW;Signore delle Bestie|MdG 2024;Viandante Fatato|MdG 2024;Viandante Invernale|Eroi di Faerûn", "Stregone": "Piromante (Kaladesh)|Plane Shift Kaladesh;Stregoneria Lunare|Dragonlance", "Stregone (2024)": "Stregoneria Draconica|MdG 2024;Stregoneria Meccanica|MdG 2024;Stregoneria Selvaggia|MdG 2024;Stregoneria del Fuoco Magico|Eroi di Faerûn;Stregoneria dell’Ombra|RHW", "Warlock": "L’Imperituro|Costa della Spada", "Warlock (2024)": "Patrono Celestiale|MdG 2024;Patrono Grande Antico|MdG 2024;Patrono Immondo|MdG 2024;Patrono Non Morto|RHW;Patrono Vestigio|AU"};for(const k in A)SUBX[k]=(SUBX[k]?SUBX[k]+';':'')+A[k]})();
+Object.assign(SUBF,{"Artefice|Armaiolo": "3|Campo smorzante: Il modello furtivo migliora la furtività.\n3|Campo difensivo: Il modello difensivo concede PF temporanei.\n3|Lanciafulmini: Il modello furtivo emette scariche a distanza.\n3|Passi potenziati: Il modello furtivo aumenta la velocità.\n3|Guanti del tuono: Il modello difensivo disturba chi attacca altri.\n3|Armatura arcana: Trasformi l’armatura in focus magico.\n3|Modello di armatura: Scegli una configurazione dell’armatura.\n3|Incantesimi della sottoclasse: Prepari le magie da armaiolo.\n3|Ferri del mestiere: Competenze aggiuntive della specializzazione — pesanti, strumenti da fabbro.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n9|Modifiche all’armatura: Infondi separatamente parti dell’armatura.\n15|Opzione: Guardiano: Modello difensivo che attira i nemici.\n15|Opzione: Infiltratore: Modello furtivo che espone le vittime.\n15|Armatura perfezionata: Potenzi la configurazione indossata.", "Artefice|Artigliere": "3|Incantesimi della sottoclasse: Prepari magie da artigliere.\n3|Cannone occulto: Crei un congegno mobile offensivo o protettivo.\n3|Competenza negli strumenti: Competenze aggiuntive della specializzazione — strumenti da intagliatore.\n5|Arma da fuoco arcana: Un focus speciale aumenta i danni magici.\n9|Cannone esplosivo: Potenzi il cannone e puoi farlo esplodere.\n15|Posizione fortificata: Schieri due cannoni che offrono copertura.", "Artefice|Fabbro da Battaglia": "3|Pronto alla battaglia: Usi Intelligenza con armi magiche.\n3|Incantesimi della sottoclasse: Prepari magie da fabbro da battaglia.\n3|Difensore d’acciaio: Costruisci un guardiano meccanico.\n3|Competenza negli strumenti: Competenze aggiuntive della specializzazione — da guerra, strumenti da fabbro.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n9|Scossa arcana: Un colpo libera danni o cure aggiuntivi.\n15|Difensore migliorato: Migliori difese e contrattacchi del guardiano.", "Artefice (2024)|Armaiolo": "3|Armatura arcana: Trasformi l’armatura in focus magico.\n3|Modello di armatura: Scegli una configurazione dell’armatura.\n3|Incantesimi della sottoclasse: Prepari le magie da armaiolo.\n3|Opzione: Corazzata: Modello corazzato per combattimento pesante.\n3|Opzione: Guardiano: Modello difensivo che attira i nemici.\n3|Opzione: Infiltratore: Modello furtivo che espone le vittime.\n3|Ferri del mestiere: Competenze aggiuntive della specializzazione — pesanti, strumenti da fabbro.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n9|Armaiolo migliorato: Potenzi le funzioni dell’armatura.\n15|Armatura perfezionata: Potenzi la configurazione indossata.", "Artefice (2024)|Artigliere": "3|Incantesimi della sottoclasse: Prepari magie da artigliere.\n3|Cannone occulto: Crei un congegno mobile offensivo o protettivo.\n3|Ferri del mestiere: Competenze aggiuntive della specializzazione — da guerra a distanza, strumenti da intagliatore.\n5|Arma da fuoco arcana: Un focus speciale aumenta i danni magici.\n9|Cannone esplosivo: Potenzi il cannone e puoi farlo esplodere.\n15|Posizione fortificata: Schieri due cannoni che offrono copertura.", "Artefice (2024)|Cartografo": "3|Atlante dell’avventuriero: Crei mappe magiche condivise.\n3|Incantesimi della sottoclasse: Prepari magie da cartografo.\n3|Magia cartografica: Sfrutti le mappe per rivelare i bersagli.\n3|Ferri del mestiere: Competenze aggiuntive della specializzazione — strumenti da cartografo, strumenti da calligrafo.\n5|Precisione guidata: Potenzi i colpi guidati dalla magia cartografica.\n9|Movimento ingegnoso: Lampo di genio permette uno spostamento.\n15|Atlante superiore: Le mappe proteggono meglio i portatori.", "Artefice (2024)|Fabbro da Battaglia": "3|Pronto alla battaglia: Usi Intelligenza con armi magiche.\n3|Incantesimi della sottoclasse: Prepari magie da fabbro da battaglia.\n3|Difensore d’acciaio: Costruisci un guardiano meccanico.\n3|Ferri del mestiere: Competenze aggiuntive della specializzazione — da guerra, strumenti da fabbro.\n5|Attacco extra: Attacchi due volte con l’azione Attacco.\n9|Scossa arcana: Un colpo libera danni o cure aggiuntivi.\n15|Difensore migliorato: Migliori difese e contrattacchi del guardiano.", "Artefice (2024)|Rianimatore": "3|Compagno rianimato: Rianimi un compagno artificiale.\n3|Incantesimi della sottoclasse: Prepari magie di rianimazione.\n3|Abilità del rianimatore: Potenzi la stabilizzazione dei morenti.\n5|Modifiche strane: Applichi una modifica al compagno.\n9|Rianimazione migliorata: Potenzi l’esplosione del compagno.\n9|Modifiche macabre: Scegli due modifiche per il compagno.\n15|Rianimazione raffinata: Faciliti il ritorno in vita.", "Barbaro|Cammino del Guerriero Totemico": "3|Opzione: Orso: Opzione dell’orso orientata alla potenza e resistenza.\n3|Opzione: Aquila: Opzione dell’aquila orientata a mobilità e vista.\n3|Opzione: Alce: Opzione dell’alce orientata alla corsa.\n3|Opzione: Tigre: Opzione della tigre per salti e assalti.\n3|Opzione: Lupo: Opzione del lupo per il branco.\n3|Cercatore di spiriti: Comunichi con le bestie tramite rituali.\n3|Spirito totemico: Scegli uno spirito animale per l’ira.\n6|Opzione: Orso: Opzione dell’orso orientata alla potenza e resistenza.\n6|Opzione: Aquila: Opzione dell’aquila orientata a mobilità e vista.\n6|Opzione: Alce: Opzione dell’alce orientata alla corsa.\n6|Opzione: Tigre: Opzione della tigre per salti e assalti.\n6|Opzione: Lupo: Opzione del lupo per il branco.\n6|Aspetto della bestia: Acquisisci una qualità dell’animale totemico.\n10|Camminatore spirituale: Interroghi gli spiriti della natura.\n14|Opzione: Orso: Opzione dell’orso orientata alla potenza e resistenza.\n14|Opzione: Aquila: Opzione dell’aquila orientata a mobilità e vista.\n14|Opzione: Alce: Opzione dell’alce orientata alla corsa.\n14|Opzione: Tigre: Opzione della tigre per salti e assalti.\n14|Opzione: Lupo: Opzione del lupo per il branco.\n14|Sintonia totemica: Ottieni una capacità totemica avanzata.", "Barbaro|Cammino del Furioso da Battaglia": "3|Armatura del berserker da battaglia: Sfrutti la corazza chiodata in lotta.\n3|Restrizione: solo nani: La tradizione è riservata ai nani salvo deroga del DM.\n6|Abbandono sconsiderato: L’attacco irruento concede PF temporanei.\n10|Carica del berserker da battaglia: Scatti in ira come azione bonus.\n14|Punizione chiodata: La corazza ferisce gli aggressori vicini.", "Barbaro|Cammino del Gigante": "3|Potere del gigante: Apprendi la lingua dei giganti e un trucchetto.\n3|Devastazione del gigante: Cresci in taglia e portata durante l’ira.\n6|Fenditore elementale: Infondi energia elementale nell’arma.\n10|Spinta possente: Scagli una creatura in un altro spazio.\n14|Colosso demiurgico: Aumenti ulteriormente taglia e portata.", "Barbaro|Cammino del Guardiano Ancestrale": "3|Protettori ancestrali: Gli antenati ostacolano chi assale i tuoi alleati.\n6|Scudo spirituale: Gli spiriti riducono i danni a un alleato.\n10|Consultare gli spiriti: Chiedi consiglio agli antenati.\n14|Antenati vendicativi: Gli antenati ritorcono il danno assorbito.", "Barbaro|Cammino della Bestia": "3|Forma della bestia: Manifesti artigli, morso o coda.\n6|Anima bestiale: Adatti il corpo e rafforzi le armi naturali.\n10|Furia contagiosa: Trasmetti furia e dolore alla vittima.\n14|Richiamo della caccia: Coinvolgi gli alleati nella caccia.", "Barbaro|Cammino della Magia Selvaggia": "3|Consapevolezza magica: Percepisci magie vicine.\n3|Impeto selvaggio: L’ira produce un effetto magico casuale.\n6|Magia rinvigorente: Potenzi un tiro o recuperi slot.\n10|Contraccolpo instabile: Un colpo subito può cambiare l’effetto selvaggio.\n14|Impeto controllato: Ottieni maggiore controllo sul risultato casuale.", "Barbaro|Cammino del Fanatico": "3|Furia divina: Aggiungi danni sacri durante l’ira.\n3|Guerriero degli dei: La fede facilita il ritorno in vita o il recupero.\n6|Concentrazione fanatica: Ripeti un TS fallito in ira.\n10|Presenza zelante: Ispiri vantaggio negli alleati.\n14|Ira oltre la morte: Continui a combattere anche a 0 PF.", "Barbaro|Cammino dell’Araldo della Tempesta": "3|Opzione: Deserto: Opzione della tempesta legata al fuoco.\n3|Opzione: Mare: Opzione della tempesta legata al fulmine.\n3|Opzione: Tundra: Opzione della tempesta legata al gelo.\n3|Aura della tempesta: L’ira genera un’aura ambientale.\n6|Opzione: Deserto: Opzione della tempesta legata al fuoco.\n6|Opzione: Mare: Opzione della tempesta legata al fulmine.\n6|Opzione: Tundra: Opzione della tempesta legata al gelo.\n6|Anima della tempesta: Resisti all’elemento della tua tempesta.\n10|Tempesta protettiva: Condividi la resistenza con gli alleati.\n14|Opzione: Deserto: Opzione della tempesta legata al fuoco.\n14|Opzione: Mare: Opzione della tempesta legata al fulmine.\n14|Opzione: Tundra: Opzione della tempesta legata al gelo.\n14|Tempesta furiosa: Scateni effetti avanzati della tempesta.", "Barbaro (2024)|Cammino del Cuore Selvaggio": "3|Parlatore degli animali: Comunichi ritualmente con le bestie.\n3|Ira delle terre selvagge: Scegli un potere animale entrando in ira.\n6|Aspetto delle terre selvagge: Sviluppi sensi o movimento animali.\n10|Parlatore della natura: Comunichi con la natura.\n14|Potere delle terre selvagge: Manifesti poteri animali superiori.", "Barbaro (2024)|Cammino dello Zelota": "3|Furia divina: Aggiungi danni sacri durante l’ira.\n3|Guerriero degli dei: La fede facilita il ritorno in vita o il recupero.\n6|Concentrazione fanatica: Ripeti un TS fallito in ira.\n10|Presenza zelante: Ispiri vantaggio negli alleati.\n14|Ira degli dei: Assumi una forma divina durante l’ira.", "Barbaro (2024)|Cammino dell’Albero del Mondo": "3|Vitalità dell’albero: L’ira distribuisce PF temporanei.\n6|Rami dell’albero: Trascini una creatura vicino a te.\n10|Radici dirompenti: Radici estendono la portata e il controllo.\n14|Viaggio lungo l’albero: Ti teletrasporti lungo l’albero cosmico.", "Bardo (2024)|Collegio del Fascino": "3|Magia seducente: La magia può ammaliare o spaventare.\n3|Manto dell’ispirazione: Concedi PF temporanei e movimento agli alleati.\n6|Manto della maestà: Imponi ordini con maestà fatata.\n14|Maestà infrangibile: La tua presenza ostacola chi ti attacca.", "Bardo (2024)|Collegio del Valore": "3|Ispirazione in combattimento: L’ispirazione migliora danni o difesa.\n3|Addestramento marziale: Competenze aggiuntive della specializzazione — da guerra, medie, scudi.\n6|Attacco extra: Attacchi due volte e puoi sostituire un attacco con un trucchetto.\n14|Magia da battaglia: Dopo una magia puoi attaccare come azione bonus.", "Bardo (2024)|Collegio della Danza": "3|Colpi agili: Combini ispirazione e colpi senz’armi.\n3|Danni bardici: Usi il dado bardico per i danni senz’armi.\n3|Virtuoso della danza: Ottieni vantaggio nelle esibizioni di danza.\n3|Gioco di gambe abbagliante: La danza migliora difese e attacchi.\n3|Difesa senza armatura: Senza armatura calcoli la CA come 10 + Destrezza + Saggezza, senza scudo.\n6|Movimento ispiratore: Muovi te e un alleato per evitare minacce.\n6|Passi in tandem: L’ispirazione aumenta l’iniziativa del gruppo.\n14|Elusione guidata: Aiuti chi è vicino a eludere gli effetti ad area.", "Bardo (2024)|Collegio della Luna": "3|Ispirazione della luna: L’ispirazione segue i poteri lunari.\n3|Sapienza primordiale: Apprendi druidico e un trucchetto naturale.\n6|Benedizione della luce lunare: Prepari e modifichi Raggio lunare.\n14|Splendore del vespro: Amplifichi l’ispirazione lunare.", "Bardo (2024)|Collegio della Sapienza": "3|Competenze bonus: Ottieni competenza in tre abilità a scelta.\n3|Parole taglienti: Sottrai ispirazione a un tiro avversario.\n6|Scoperte magiche: Scopri incantesimi di altre classi.\n14|Abilità impareggiabile: Aggiungi ispirazione ai tuoi tiri idonei.", "Chierico|Dominio del Crepuscolo": "1|Competenze bonus: Competenze aggiuntive della specializzazione — pesanti, da guerra.\n1|Occhi della notte: Condividi una scurovisione molto estesa.\n1|Benedizione vigile: Concedi vantaggio all’iniziativa.\n2|Incanalare divinità: Santuario crepuscolare: Una penombra protegge e allevia paura o charme.\n6|Passi della notte: Voli nella penombra o al buio.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Velo crepuscolare: Il santuario offre anche copertura.", "Chierico|Dominio della Conoscenza": "1|Benedizioni della conoscenza: Ottieni linguaggi e maestria nel sapere.\n2|Incanalare divinità: Conoscenza delle ere: Ottieni temporaneamente una competenza.\n6|Incanalare divinità: Leggere i pensieri: Sondi pensieri e suggerisci azioni.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Visioni del passato: Leggi il passato di luoghi o oggetti.", "Chierico|Dominio della Conoscenza (Amonkhet)": "1|Benedizioni della conoscenza: Ottieni linguaggi e maestria nel sapere.\n2|Incanalare divinità: Conoscenza delle ere: Ottieni temporaneamente una competenza.\n6|Incanalare divinità: Leggere i pensieri: Sondi pensieri e suggerisci azioni.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Visioni del passato: Leggi il passato di luoghi o oggetti.", "Chierico|Dominio della Forgia": "1|Benedizione della forgia: Rendi magica un’arma o armatura.\n1|Competenza bonus: Competenze aggiuntive della specializzazione — pesanti, strumenti da fabbro.\n2|Incanalare divinità: Benedizione dell’artigiano: Trasformi metallo in un oggetto.\n6|Anima della forgia: Resisti al calore e migliori la CA in armatura.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Santo della forgia e del fuoco: Ottieni immunità al fuoco e difese fisiche.", "Chierico|Dominio della Forza (Amonkhet)": "1|Accolito della forza: Apprendi magia e competenze naturali.\n1|Competenza bonus: Competenze aggiuntive della specializzazione — pesanti.\n2|Incanalare divinità: Prova di forza: Migliori una prova di forza fisica.\n6|Benedizione di Rhonas: Trasmetti forza divina a un alleato.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Avatar della battaglia: Resisti ai danni fisici.", "Chierico|Dominio della Guerra": "1|Competenze bonus: Competenze aggiuntive della specializzazione — pesanti, da guerra.\n1|Sacerdote della guerra: Sferri colpi come azione bonus.\n2|Incanalare divinità: Colpo guidato: Aumenti di 10 un tiro per colpire.\n6|Incanalare divinità: Benedizione del dio della guerra: Guidi l’attacco di un alleato.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Avatar della battaglia: Resisti ai danni fisici.", "Chierico|Dominio della Luce": "1|Trucchetto bonus: Impari un trucchetto extra.\n1|Bagliore protettivo: Un bagliore penalizza l’attacco avversario.\n2|Incanalare divinità: Splendore dell’alba: Dissolvi oscurità e infliggi danni radiosi.\n6|Bagliore migliorato: Proteggi altri con il bagliore.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Corona di luce: Un’aura ostacola i TS contro luce e fuoco.", "Chierico|Dominio della Morte": "1|Competenza bonus: Competenze aggiuntive della specializzazione — da guerra.\n1|Mietitore: Estendi un trucchetto necromantico a una seconda vittima.\n2|Incanalare divinità: Tocco della morte: Aggiungi danni necrotici in mischia.\n6|Distruzione inevitabile: Ignori la resistenza necrotica.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Mietitore migliorato: Duplichi magie necromantiche idonee.", "Chierico|Dominio della Natura": "1|Accolito della natura: Apprendi un trucchetto druidico e un’abilità.\n1|Competenza bonus: Competenze aggiuntive della specializzazione — pesanti.\n2|Incanalare divinità: Affascinare animali e vegetali: Ammali bestie e vegetali.\n6|Attenuare elementi: Concedi resistenza a un danno elementale.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Signore della natura: Comandi bestie e vegetali ammaliati.", "Chierico|Dominio della Pace": "1|Legame incoraggiante: Crei un legame che migliora i tiri.\n1|Strumento di pace: Ottieni una competenza sociale.\n2|Incanalare divinità: Balsamo di pace: Attraversi il campo curando gli alleati.\n6|Legame protettivo: Un alleato si teletrasporta per intercettare il danno.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Legame esteso: Estendi il legame e riduci danni intercettati.", "Chierico|Dominio della Solidarietà (Amonkhet)": "1|Competenza bonus: Competenze aggiuntive della specializzazione — pesanti.\n1|Azione solidale: Aiuti un alleato e attacchi nello stesso turno.\n2|Incanalare divinità: Preservare la vita: Distribuisci guarigione ai feriti più gravi.\n6|Benedizione di Oketra: Sostieni l’attacco di un alleato.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Guarigione suprema: Massimizzi i dadi delle cure.", "Chierico|Dominio della Tempesta": "1|Competenze bonus: Competenze aggiuntive della specializzazione — pesanti, da guerra.\n1|Ira della tempesta: Punisci chi ti colpisce con energia tempestosa.\n2|Incanalare divinità: Ira distruttiva: Massimizzi danni da fulmine o tuono.\n6|Colpo folgorante: I fulmini respingono il bersaglio.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Nato dalla tempesta: Voli all’aperto.", "Chierico|Dominio della Tomba": "1|Cerchio della mortalità: Massimizzi le cure sui morenti.\n1|Occhi della tomba: Percepisci non morti vicini.\n2|Incanalare divinità: Sentiero verso la tomba: Rendi la vittima vulnerabile al prossimo colpo.\n6|Sentinella alle porte della morte: Trasformi un critico subito in colpo normale.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Custode delle anime: La morte di un nemico cura un alleato.", "Chierico|Dominio dello Zelo (Amonkhet)": "1|Competenze bonus: Competenze aggiuntive della specializzazione — pesanti, da guerra.\n1|Sacerdote dello zelo: Lo zelo concede un attacco aggiuntivo.\n2|Incanalare divinità: Fervore divorante: Massimizzi danni da fuoco o tuono.\n6|Colpo risonante: Il tuono respinge le vittime.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Gloria ardente: Scateni un ultimo assalto quando cadi.", "Chierico|Dominio dell’Ambizione (Amonkhet)": "1|Bagliore protettivo: Un bagliore penalizza l’attacco avversario.\n2|Incanalare divinità: Invocare duplicità: Crei una copia illusoria per distrarre e lanciare magie.\n6|Incanalare divinità: Manto d’ombre: Diventi brevemente invisibile.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Duplicità migliorata: Potenzi la duplicazione illusoria.", "Chierico|Dominio dell’Arcano": "1|Iniziato arcano: Ottieni competenza in Arcano e trucchetti da mago.\n2|Incanalare divinità: Abiurazione arcana: Scacci creature extraplanari.\n6|Spezza-incantesimi: Le cure possono spezzare magie ostili.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Incantesimi potenti: Aggiungi la caratteristica magica ai danni dei trucchetti.\n17|Padronanza arcana: Impari incantesimi da mago di alto livello.", "Chierico|Dominio dell’Inganno": "1|Benedizione dell’ingannatore: Favorisci la furtività di un alleato.\n2|Incanalare divinità: Invocare duplicità: Crei una copia illusoria per distrarre e lanciare magie.\n6|Incanalare divinità: Manto d’ombre: Diventi brevemente invisibile.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Duplicità migliorata: Potenzi la duplicazione illusoria.", "Chierico|Dominio dell’Ordine": "1|Competenze bonus: Competenze aggiuntive della specializzazione — pesanti.\n1|Voce dell’autorità: Un alleato beneficiato da magia può attaccare.\n2|Incanalare divinità: Pretesa dell’ordine: Ammali e disarmi i nemici.\n6|Incarnazione della legge: Acceleri il lancio di ammaliamenti.\n8|Colpi benedetti (opzionale): Potenzi attacchi o trucchetti con energia divina.\n8|Colpo divino: Aggiungi danni divini a un colpo.\n17|Ira dell’ordine: Marchi una vittima per danni extra degli alleati.", "Chierico (2024)|Dominio della Guerra": "3|Colpo guidato: Aumenti un tiro per colpire.\n3|Incantesimi della sottoclasse: Prepari magie della Guerra.\n3|Sacerdote della guerra: Sferri colpi come azione bonus.\n6|Benedizione del dio della guerra: Sostieni gli alleati con magia da battaglia.\n17|Avatar della battaglia: Resisti ai danni fisici.", "Chierico (2024)|Dominio della Luce": "3|Incantesimi della sottoclasse: Prepari magie della Luce.\n3|Splendore dell’alba: Dissolvi oscurità e infliggi danni radiosi.\n3|Bagliore protettivo: Un bagliore penalizza l’attacco avversario.\n6|Bagliore protettivo migliorato: Il bagliore concede anche PF temporanei.\n17|Corona di luce: Un’aura ostacola i TS contro luce e fuoco.", "Chierico (2024)|Dominio della Tomba": "3|Cerchio della mortalità: Massimizzi le cure sui morenti.\n3|Incantesimi della sottoclasse: Prepari magie della Tomba.\n3|Sentiero verso la tomba: Rendi vulnerabile il bersaglio al prossimo colpo.\n6|Sentinella alle porte della morte: Trasformi un critico subito in colpo normale.\n17|Mietitore divino: Incanali energia divina contro i nemici.", "Chierico (2024)|Dominio della Vita": "3|Discepolo della vita: Ripristini più PF con le cure.\n3|Incantesimi della sottoclasse: Prepari magie della Vita.\n3|Preservare la vita: Distribuisci PF ai feriti gravi.\n6|Guaritore benedetto: Curi anche te stesso quando curi altri.\n17|Guarigione suprema: Massimizzi i dadi delle cure.", "Chierico (2024)|Dominio dell’Arcano": "3|Incantesimi della sottoclasse: Prepari magie del dominio arcano.\n3|Modificare la magia: Alterando le magie spendi incanalare divinità.\n3|Studioso dell’arcano: Approfondisci competenze e magia arcana.\n3|Incantesimo fortificante: Opzione che dona PF temporanei.\n3|Incantesimo tenace: Opzione che ostacola un TS riuscito.\n6|Recupero dissolvente: Le cure possono dissolvere effetti magici.\n17|Padronanza magica: Prepari quattro magie da mago dal 6° al 9°.", "Chierico (2024)|Dominio dell’Inganno": "3|Benedizione dell’ingannatore: Favorisci la furtività di un alleato.\n3|Invocare duplicità: Crei una copia illusoria come origine di magie.\n3|Incantesimi della sottoclasse: Prepari magie dell’Inganno.\n6|Trasposizione dell’ingannatore: Scambi posizione con la copia.\n17|Duplicità migliorata: Potenzi la duplicazione illusoria.", "Druido|Circolo del Fuoco Selvaggio": "2|Incantesimi del circolo: Prepari magie legate al circolo.\n2|Evocare spirito dell’incendio: Richiami uno spirito di fuoco alleato.\n6|Legame potenziato: Lo spirito migliora magie di fuoco e cure.\n10|Fiamme cauterizzanti: Dalla morte nascono fiamme curative o offensive.\n14|Rinascita ardente: Sacrifichi lo spirito per rialzarti.", "Druido|Circolo dei Sogni": "2|Balsamo della Corte d’Estate: Distribuisci cure fatate a distanza.\n6|Focolare di luna e ombra: Proteggi il campo durante il riposo.\n10|Sentieri nascosti: Teletrasporti te o altri per brevi distanze.\n14|Viandante nei sogni: Accedi a magie di sogno e viaggio.", "Druido|Circolo del Pastore": "2|Linguaggio dei boschi: Comprendi le bestie e parli silvano.\n2|Totem spirituale: Richiami uno spirito animale ad area.\n6|Evocatore possente: Potenzi le creature evocate.\n10|Spirito guardiano: Il totem cura le tue evocazioni.\n14|Evocazione fedele: Bestie evocate ti difendono quando cadi.", "Druido|Circolo della Luna": "2|Forme del circolo: Accedi a forme animali più forti.\n2|Forma selvatica da combattimento: Potenzi la trasformazione in combattimento.\n6|Colpo primordiale: Gli attacchi animali superano difese non magiche.\n10|Forma selvatica elementale: Assumi forma elementale.\n14|Mille forme: Modifichi il corpo a volontà.", "Druido|Circolo delle Spore": "2|Incantesimi del circolo: Prepari magie legate al circolo.\n2|Alone di spore: Spore necrotiche feriscono i nemici vicini.\n2|Entità simbiotica: Spendi Forma Selvatica per attivare la simbiosi.\n6|Infestazione fungina: Rianimi temporaneamente un cadavere vicino.\n10|Spore diffuse: Proietti le spore in una zona.\n14|Corpo fungino: Ottieni immunità e protezione dai critici.", "Druido|Circolo delle Stelle": "2|Mappa stellare: Una mappa stellare offre magie aggiuntive.\n2|Forma stellata: Assumi una costellazione a scelta.\n2|Opzione: Arciere: Costellazione offensiva a distanza.\n2|Opzione: Calice: Costellazione che migliora le cure.\n2|Opzione: Drago: Costellazione che stabilizza prove e concentrazione.\n6|Presagio cosmico: Modifichi i tiri secondo il presagio del giorno.\n10|Costellazioni scintillanti: Potenzi le costellazioni e puoi alternarle.\n14|Pieno di stelle: Resisti ai danni fisici in forma stellare.", "Druido (2024)|Circolo della Luna": "3|Forme del circolo: Accedi a forme animali più forti.\n3|Incantesimi della sottoclasse: Prepari magie lunari.\n6|Forme del circolo migliorate: Potenzi colpi e difese in forma animale.\n10|Passo della luce lunare: Ti teletrasporti sfruttando la luce lunare.\n14|Forma lunare: Migliori gli attacchi e il viaggio lunare.", "Druido (2024)|Circolo della Terra": "3|Incantesimi della sottoclasse: Prepari magie del territorio scelto.\n3|Aiuto della terra: Ferisci nemici e curi un alleato nella zona.\n6|Recupero naturale: Recuperi slot con il riposo breve.\n10|Protezione della natura: Resisti alle minacce naturali.\n14|Santuario della natura: Le creature naturali esitano ad attaccarti.", "Druido (2024)|Circolo delle Stelle": "3|Mappa stellare: Una mappa stellare offre magie aggiuntive.\n3|Forma stellata: Assumi una costellazione a scelta.\n3|Opzione: Arciere: Costellazione offensiva a distanza.\n3|Opzione: Calice: Costellazione che migliora le cure.\n3|Opzione: Drago: Costellazione che stabilizza prove e concentrazione.\n6|Presagio cosmico: Modifichi i tiri secondo il presagio del giorno.\n10|Costellazioni scintillanti: Potenzi le costellazioni e puoi alternarle.\n14|Pieno di stelle: Resisti ai danni fisici in forma stellare.", "Guerriero|Arciere Arcano": "3|Sapienza dell’arciere arcano: Apprendi conoscenze e magia minore.\n3|Tiro arcano: Infondi effetti magici nei tiri.\n3|Opzioni di tiro arcano: Scegli il tipo di tiro arcano.\n7|Opzione di tiro arcano aggiuntiva: Impari un nuovo effetto arcano.\n7|Tiro curvo: Ridirigi un tiro mancato.\n7|Freccia magica: Le frecce superano difese non magiche.\n10|Opzione di tiro arcano aggiuntiva: Impari un nuovo effetto arcano.\n15|Opzione di tiro arcano aggiuntiva: Impari un nuovo effetto arcano.\n15|Tiro sempre pronto: Recuperi un tiro arcano all’iniziativa.\n18|Opzione di tiro arcano aggiuntiva: Impari un nuovo effetto arcano.", "Guerriero|Cavaliere": "3|Competenza bonus: Ottieni una competenza supplementare.\n3|Nato in sella: Monti rapidamente e resisti al disarcionamento.\n3|Marchio incrollabile: Marchi chi colpisci e proteggi i compagni.\n7|Manovra protettiva: Aumenti la difesa contro un colpo.\n10|Tenere la linea: Blocchi il movimento con attacchi di opportunità.\n15|Carica feroce: Una carica può atterrare il nemico.\n18|Difensore vigile: Ottieni reazioni dedicate agli attacchi di opportunità.", "Guerriero|Cavaliere Mistico": "3|Incantesimi: Ottieni incantesimi con progressione a un terzo e usi Intelligenza.\n3|Legame con l’arma: Leghi a te un’arma e puoi richiamarla.\n7|Magia da guerra: Combini trucchetti e attacchi.\n10|Colpo occulto: I colpi indeboliscono i TS contro le tue magie.\n15|Carica arcana: Ti teletrasporti usando Azione Impetuosa.\n18|Magia da guerra migliorata: Combini incantesimi e attacchi.", "Guerriero|Cavaliere Runico": "3|Competenze bonus: Competenze aggiuntive della specializzazione — strumenti da fabbro.\n3|Potenza del gigante: Aumenti taglia e potenza fisica.\n3|Intagliatore di rune: Incidi rune sugli oggetti.\n7|Runa aggiuntiva conosciuta: Apprendi un’altra runa.\n7|Scudo runico: Obblighi un nemico a ripetere un attacco.\n10|Runa aggiuntiva conosciuta: Apprendi un’altra runa.\n10|Grande statura: Aumenti statura e danni da gigante.\n15|Runa aggiuntiva conosciuta: Apprendi un’altra runa.\n15|Maestro delle rune: Usi le rune più frequentemente.\n18|Colosso runico: Cresci ulteriormente in taglia e portata.", "Guerriero|Cavaliere Purpureo": "3|Grido di raccolta: Recuperare Energie cura anche alleati.\n3|Restrizione: cavalierato: La tradizione richiede l’investitura prevista.\n7|Inviato reale: Migliori le capacità diplomatiche.\n10|Impeto ispiratore: Azione Impetuosa permette attacchi alleati.\n15|Baluardo: Aiuti un alleato a ripetere un TS.\n18|Impeto ispiratore: Azione Impetuosa permette attacchi alleati.", "Guerriero|Cavaliere dell’Eco": "3|Manifestare l’eco: Manifesti una copia che replica i tuoi attacchi.\n3|Scatenare l’incarnazione: Attacchi ancora tramite l’eco.\n7|Avatar dell’eco: Esplori attraverso i sensi dell’eco.\n10|Martire dell’ombra: Sacrifichi l’eco per intercettare un attacco.\n15|Recuperare potenziale: Un’eco distrutta concede PF temporanei.\n18|Legione di uno: Manifesti due echi insieme.", "Guerriero|Guerriero Psionico": "3|Campo protettivo: Riduci danni con una barriera mentale.\n3|Colpo psionico: Aggiungi danni da forza.\n3|Movimento telecinetico: Sposti telecineticamente oggetti o alleati.\n3|Potere psionico: Ottieni dadi di energia psionica.\n7|Balzo psionico: Effettui un balzo in volo.\n7|Spinta telecinetica: Spingi o atterri con un colpo psionico.\n7|Adepto telecinetico: Migliori balzi e spinte mentali.\n10|Mente protetta: Resisti ai danni psichici e contrasti il controllo.\n15|Baluardo di forza: Conferisci copertura mentale al gruppo.\n18|Maestro telecinetico: Lanci Telecinesi e attacchi.", "Guerriero|Maestro di Battaglia": "3|Superiorità in combattimento: Spendi dadi superiorità per manovre.\n3|Opzioni di manovra (opzionale): Scegli tecniche dalla lista delle manovre.\n3|Manovre: Impari tecniche di combattimento.\n3|Studioso di guerra: Ottieni competenze da studioso della guerra.\n7|Manovre aggiuntive: Impari altre manovre.\n7|Dado di superiorità aggiuntivo: Aggiungi un dado superiorità.\n7|Conosci il tuo nemico: Valuti capacità o difese del nemico.\n10|Manovre aggiuntive: Impari altre manovre.\n10|Superiorità in combattimento migliorata (d10): I dadi superiorità diventano d10.\n15|Manovre aggiuntive: Impari altre manovre.\n15|Dado di superiorità aggiuntivo: Aggiungi un dado superiorità.\n15|Implacabile: Continui a usare manovre con risorse ridotte.\n18|Superiorità in combattimento migliorata (d12): I dadi superiorità diventano d12.", "Guerriero|Samurai": "3|Competenza bonus: Ottieni una competenza supplementare.\n3|Spirito combattivo: Ottieni vantaggio agli attacchi e PF temporanei.\n7|Cortigiano elegante: La Saggezza migliora la diplomazia.\n10|Spirito instancabile: Recuperi spirito combattivo all’iniziativa.\n15|Colpo rapido: Scambi vantaggio con un attacco aggiuntivo.\n18|Forza prima della morte: Agisci prima di crollare a 0 PF.", "Guerriero (2024)|Arciere Arcano": "3|Sapienza dell’arciere arcano: Apprendi conoscenze e magia minore.\n3|Tiro arcano: Infondi effetti magici nei tiri.\n3|Opzioni di tiro arcano: Scegli il tipo di tiro arcano.\n7|Tiro curvo: Ridirigi un tiro mancato.\n7|Munizioni magiche: Incanti le munizioni usate.\n10|Tiro sempre pronto: Recuperi un tiro arcano all’iniziativa.\n15|Teletrasporto indomabile: Colleghi il teletrasporto a Indomito.\n18|Tiri magistrali: Potenzi i tiri arcani.", "Guerriero (2024)|Campione": "3|Critico migliorato: Ottieni un critico anche con 19 naturale.\n3|Atleta straordinario: Migliori iniziativa e prestazioni atletiche.\n7|Stile di combattimento aggiuntivo: Scegli un altro stile.\n10|Guerriero eroico: Generi ispirazione eroica in battaglia.\n15|Critico superiore: Ottieni critici anche con 18 naturale.\n18|Sopravvissuto: Recuperi PF quando sei gravemente ferito.", "Guerriero (2024)|Cavaliere Mistico": "3|Incantesimi: Ottieni incantesimi con progressione a un terzo e usi Intelligenza.\n3|Legame di guerra: Leghi e richiami armi.\n7|Magia da guerra: Combini trucchetti e attacchi.\n10|Colpo occulto: I colpi indeboliscono i TS contro le tue magie.\n15|Carica arcana: Ti teletrasporti usando Azione Impetuosa.\n18|Magia da guerra migliorata: Combini incantesimi e attacchi.", "Guerriero (2024)|Guerriero Psionico": "3|Potere psionico: Ottieni dadi di energia psionica.\n3|Campo protettivo: Riduci danni con una barriera mentale.\n3|Colpo psionico: Aggiungi danni da forza.\n3|Movimento telecinetico: Sposti telecineticamente oggetti o alleati.\n7|Balzo psionico: Effettui un balzo in volo.\n7|Adepto telecinetico: Migliori balzi e spinte mentali.\n7|Spinta telecinetica: Spingi o atterri con un colpo psionico.\n10|Mente protetta: Resisti ai danni psichici e contrasti il controllo.\n15|Baluardo di forza: Conferisci copertura mentale al gruppo.\n18|Maestro telecinetico: Lanci Telecinesi e attacchi.", "Guerriero (2024)|Maestro di Battaglia": "3|Superiorità in combattimento: Spendi dadi superiorità per manovre.\n3|Opzioni di manovra: Scegli tecniche dalla lista delle manovre.\n3|Studioso di guerra: Ottieni competenze da studioso della guerra.\n7|Conosci il tuo nemico: Valuti capacità o difese del nemico.\n10|Superiorità in combattimento migliorata: Aumenti il dado superiorità.\n15|Implacabile: Continui a usare manovre con risorse ridotte.\n18|Superiorità in combattimento suprema: Porti il dado superiorità al massimo.", "Ladro (2024)|Erede dei Tre": "3|Sete di sangue: Reagisci al ferimento di nemici vicini.\n3|Alleanza del terrore: Scegli una delle tre divinità della morte.\n9|Incutere terrore: Spendi un dado furtivo per spaventare.\n13|Aura di malevolenza: Emetti un’aura legata alla divinità scelta.\n17|Terrore incarnato: Rafforzi le capacità di terrore e assalto.", "Ladro (2024)|Fantasma": "3|Lamenti dalla tomba: Estendi parte del danno furtivo a un’altra vittima.\n3|Sussurri dei morti: Uno spirito concede una competenza temporanea.\n9|Pegni dei defunti: Raccogli frammenti spirituali dai morti.\n9|Voce della morte: Interroghi un cadavere senza slot.\n13|Passo spettrale: Fluttui e attraversi ostacoli solidi.\n17|Amico della morte: Rafforzi i lamenti e recuperi frammenti.", "Ladro (2024)|Furfante": "3|Mani veloci: Manipoli oggetti rapidamente.\n3|Lavoro al secondo piano: Scali e salti con agilità.\n9|Furtività suprema: Migliori la furtività in movimento.\n13|Usare oggetti magici: Utilizzi oggetti magici oltre i limiti abituali.\n17|Riflessi del ladro: Agisci due volte nel primo round.", "Ladro (2024)|Lama dell’Anima": "3|Potere psionico: Ottieni dadi di energia psionica.\n3|Lame psichiche: Spendi ispirazione per danni psichici.\n3|Talento potenziato dalla psi: Spendi un dado psionico per superare una prova.\n3|Sussurri psichici: Colleghi telepaticamente un gruppo.\n9|Colpi a ricerca: Correggi un tiro mancato con energia psichica.\n9|Teletrasporto psichico: Ti teletrasporti lanciando una lama.\n9|Lame dell’anima: Potenzi precisione e mobilità delle lame.\n13|Velo psichico: Diventi invisibile tramite la mente.\n17|Lacerare la mente: Un colpo furtivo può stordire.", "Ladro (2024)|Mistificatore Arcano": "3|Mano magica lesta: Usi Mano magica invisibile per compiti da ladro.\n3|Incantesimi: Ottieni incantesimi con progressione a un terzo e usi Intelligenza.\n9|Imboscata magica: Nascondendoti penalizzi i TS contro le tue magie.\n13|Mistificatore versatile: Sfrutti Mano magica per distrarre in combattimento.\n17|Ladro di incantesimi: Sottrai temporaneamente una magia avversaria.", "Mago|Canto della Lama": "2|Stili del cantore della lama: Scegli una tradizione stilistica della lama.\n2|Canto della lama: Un canto potenzia CA, mobilità e concentrazione.\n2|Addestramento alla guerra e al canto (Canto della lama): Competenze aggiuntive della specializzazione — leggere, 1 arma da mischia a una mano a scelta, Intrattenere.\n6|Attacco extra: Attacchi due volte e puoi sostituire un attacco con un trucchetto.\n10|Canto di difesa: Spendi uno slot per ridurre danni.\n14|Canto di vittoria: Aggiungi Intelligenza ai danni in mischia durante il canto.", "Mago|Cronurgia": "2|Spostamento cronale: Imponi la ripetizione di un tiro.\n2|Consapevolezza temporale: Aggiungi Intelligenza all’iniziativa.\n6|Stasi momentanea: Blocchi una creatura nel tempo.\n10|Sospensione arcana: Conservi una magia in una perla temporale.\n14|Futuro convergente: Decidi il risultato di un tiro subendo indebolimento.", "Mago|Gravitaurgia": "2|Regolare la densità: Alterando il peso modifichi forza e movimento.\n6|Pozzo gravitazionale: Sposti i bersagli delle tue magie.\n10|Attrazione violenta: Amplifichi colpi o cadute.\n14|Orizzonte degli eventi: Un campo gravitazionale ostacola e ferisce.", "Mago|Magia della Guerra": "2|Deviazione arcana: Una reazione potenzia CA o TS limitando il lancio successivo.\n2|Acume tattico: Aggiungi Intelligenza all’iniziativa.\n6|Impeto di potere: Accumuli energia da magie contrastate.\n10|Magia resistente: La concentrazione aumenta CA e TS.\n14|Velo deviante: La deviazione arcana danneggia i nemici.", "Mago|Ordine degli Scribi": "2|Libro degli incantesimi risvegliato: Il libro cosciente modifica il tipo di danno.\n2|Penna del mago: Crei una penna per trascrivere magie.\n6|Manifestare la mente: Proietti la mente del libro come sensore.\n10|Maestro scrivano: Prepari una pergamena potenziata.\n14|Tutt’uno con la parola: Sacrifichi temporaneamente magie del libro per evitare danni.", "Mago|Scuola di Abiurazione": "2|Sapiente di abiurazione: Faciliti lo studio delle abiurazioni.\n2|Interdizione arcana: Generi una riserva protettiva che assorbe danni.\n6|Interdizione proiettata: Estendi la protezione a un alleato.\n10|Abiurazione migliorata: Migliori dissoluzioni e contromagie.\n14|Resistenza agli incantesimi: Resisti agli incantesimi ostili.", "Mago|Scuola di Incantamento": "2|Sapiente di ammaliamento: Faciliti lo studio degli ammaliamenti.\n2|Sguardo ipnotico: Ipnotizzi una creatura vicina.\n6|Fascino istintivo: Devii un attacco verso un altro bersaglio.\n10|Ammaliamento diviso: Estendi un ammaliamento a un’altra creatura.\n14|Alterare i ricordi: Modifichi i ricordi di chi ammali.", "Mago|Scuola di Divinazione": "2|Sapiente di divinazione: Faciliti lo studio delle divinazioni.\n2|Presagio: Sostituisci tiri con risultati predetti.\n6|Divinazione esperta: Recuperi slot inferiori lanciando divinazioni.\n10|Il terzo occhio: Scegli una percezione soprannaturale.\n14|Presagio superiore: Ottieni un terzo risultato predetto.", "Mago|Scuola di Evocazione": "2|Sapiente di evocazione: Faciliti lo studio delle evocazioni.\n2|Evocazione minore: Materializzi un piccolo oggetto temporaneo.\n6|Trasposizione benigna: Ti teletrasporti o scambi posizione.\n10|Evocazione concentrata: I danni non interrompono la concentrazione sulle evocazioni.\n14|Evocazioni resistenti: Le creature evocate ricevono PF temporanei.", "Mago|Scuola di Illusione": "2|Sapiente di illusione: Faciliti lo studio delle illusioni.\n2|Illusione minore migliorata: Combini suono e immagine nello stesso trucchetto.\n6|Illusioni malleabili: Cambi un’illusione già attiva.\n10|Sé illusorio: Un doppio illusorio assorbe un attacco.\n14|Realtà illusoria: Rendi temporaneamente reale un oggetto illusorio.", "Mago|Scuola di Necromanzia": "2|Raccolto macabro: Recuperi PF uccidendo con magie.\n2|Sapiente di necromanzia: Faciliti lo studio della necromanzia.\n6|Servi non morti: Rianimi e rafforzi più servitori.\n10|Assuefatto alla non morte: Resisti all’energia necrotica e alla riduzione dei PF massimi.\n14|Comandare non morti: Assumi il controllo di un non morto.", "Mago|Scuola di Trasmutazione": "2|Alchimia minore: Trasformi temporaneamente un materiale.\n2|Sapiente di trasmutazione: Faciliti lo studio delle trasmutazioni.\n6|Pietra del trasmutatore: Crei una pietra con un beneficio selezionabile.\n10|Mutaforma: Usi Metamorfosi su te stesso.\n14|Maestro trasmutatore: Consumi la pietra per un effetto superiore.", "Mago (2024)|Ammaliatore": "3|Conversatore incantevole: Acquisisci una competenza sociale.\n3|Sapiente di ammaliamento: Faciliti lo studio degli ammaliamenti.\n3|Presenza ipnotica: Affascini con parole e sguardo.\n6|Ammaliamento diviso: Estendi un ammaliamento a un’altra creatura.\n10|Fascino istintivo: Devii un attacco verso un altro bersaglio.\n14|Alterare i ricordi: Modifichi i ricordi di chi ammali.", "Mago (2024)|Cantore della Lama": "3|Canto della lama: Un canto potenzia CA, mobilità e concentrazione.\n3|Addestramento alla guerra e al canto: Competenze aggiuntive della specializzazione — da guerra da mischia prive delle proprietà pesante e a due mani.\n6|Attacco extra: Attacchi due volte e puoi sostituire un attacco con un trucchetto.\n10|Canto di difesa: Spendi uno slot per ridurre danni.\n14|Canto di vittoria: Aggiungi Intelligenza ai danni in mischia durante il canto.", "Mago (2024)|Divinatore": "3|Sapiente di divinazione: Faciliti lo studio delle divinazioni.\n3|Presagio: Sostituisci tiri con risultati predetti.\n6|Divinazione esperta: Recuperi slot inferiori lanciando divinazioni.\n10|Il terzo occhio: Scegli una percezione soprannaturale.\n14|Presagio superiore: Ottieni un terzo risultato predetto.", "Mago (2024)|Evocatore": "3|Trasposizione benigna: Ti teletrasporti o scambi posizione.\n3|Sapiente di evocazione: Faciliti lo studio delle evocazioni.\n6|Trasposizione distante: Estendi il teletrasporto a 18 m e ne recuperi usi.\n6|Evocazioni resistenti: Le creature evocate ricevono PF temporanei.\n10|Evocazione concentrata: I danni non interrompono la concentrazione sulle evocazioni.\n14|Evocazioni frammentate: Suddividi un’evocazione in più spiriti.", "Mago (2024)|Illusionista": "3|Sapiente di illusione: Faciliti lo studio delle illusioni.\n3|Illusioni migliorate: Migliori portata e discrezione delle illusioni.\n6|Creature fantasmagoriche: Evochi creature illusorie.\n10|Sé illusorio: Un doppio illusorio assorbe un attacco.\n14|Realtà illusoria: Rendi temporaneamente reale un oggetto illusorio.", "Mago (2024)|Invocatore": "3|Sapiente di invocazione: Faciliti l’apprendimento delle invocazioni.\n3|Trucchetto potente: I trucchetti infliggono danni anche se contrastati.\n6|Plasmare incantesimi: Proteggi alleati dalle magie ad area.\n10|Invocazione potenziata: Aggiungi Intelligenza ai danni di invocazione.\n14|Sovraccarico: Massimizzi danni magici rischiando contraccolpi.", "Mago (2024)|Necromante": "3|Sapiente di necromanzia: Faciliti lo studio della necromanzia.\n3|Libro di necromanzia: Il libro conferisce poteri necromantici.\n6|Potere della tomba: Il libro amplia la magia sepolcrale.\n6|Servi non morti: Rianimi e rafforzi più servitori.\n10|Mietere non morti: Sfrutti i non morti quando sei gravemente ferito.\n14|Signore della morte: Potenzi il controllo della non morte tramite il libro.", "Mago (2024)|Trasmutatore": "3|Sapiente di trasmutazione: Faciliti lo studio delle trasmutazioni.\n3|Pietra del trasmutatore: Crei una pietra con un beneficio selezionabile.\n3|Alterazione prodigiosa: Prepari Alterare se stesso con un lancio gratuito.\n6|Trasmutazione potenziata: Potenzi trasmutazioni che non prevedono attacchi o TS.\n10|Pietra potente: Scegli due proprietà per la pietra.\n10|Mutaforma: Prepari Metamorfosi e ottieni un lancio gratuito.\n14|Maestro trasmutatore: Consumi la pietra per un effetto superiore.", "Mistico (playtest)|Ordine dei Wu Jen": "1|Discipline bonus: Impari discipline psioniche aggiuntive.\n1|Studio dell’eremita: Acquisisci conoscenze da eremita.\n3|Sintonia elementale: Estendi i colpi con energia elementale.\n6|Dilettante arcano: Impari incantesimi arcani e crei slot.\n14|Padronanza elementale: Superi difese elementali.", "Mistico (playtest)|Ordine del Nomade": "1|Discipline bonus: Impari discipline psioniche aggiuntive.\n1|Vastità di conoscenza: Ottieni competenze temporanee.\n3|Memoria dei mille passi: Ritorni alla posizione precedente per evitare un colpo.\n6|Teletrasporto superiore: Estendi la portata dei teletrasporti.\n14|Viaggio senza sforzo: Sostituisci movimento con teletrasporto.", "Mistico (playtest)|Ordine della Lama dell’Anima": "1|Addestramento marziale: Competenze aggiuntive della specializzazione — da guerra, medie.\n1|Coltello dell’anima: Crei lame psichiche.\n3|Affilare la lama: Potenzi la lama spendendo punti psi.\n6|Coltello consumante: Recuperi energia sconfiggendo avversari.\n14|Coltello fantasma: Colpisci oltre le difese fisiche.", "Mistico (playtest)|Ordine dell’Avatar": "1|Addestramento con le armature: Competenze aggiuntive della specializzazione — medie, scudi.\n1|Discipline bonus: Impari discipline psioniche aggiuntive.\n3|Avatar della battaglia: Resisti ai danni fisici.\n6|Avatar della guarigione: Le discipline curative ripristinano più PF.\n14|Avatar della velocità: Migliori il movimento degli alleati.", "Mistico (playtest)|Ordine dell’Immortale": "1|Discipline bonus: Impari discipline psioniche aggiuntive.\n1|Resistenza immortale: Potenzi PF e difesa senza armatura.\n3|Resilienza psionica: Rigeneri PF temporanei.\n6|Impeto di salute: Riduci un danno sacrificando il focus.\n14|Volontà immortale: Ti rialzi spendendo punti psi.", "Monaco|Via dei Quattro Elementi": "3|Discepolo degli elementi: Spendi ki per controllare elementi.\n3|Discipline elementali: Scegli tecniche elementali.\n6|Disciplina elementale extra: Apprendi una disciplina in più.\n11|Disciplina elementale extra: Apprendi una disciplina in più.\n17|Disciplina elementale extra: Apprendi una disciplina in più.", "Monaco|Via del Drago Ascendente": "3|Soffio del drago: Sostituisci un attacco con un soffio.\n3|Discepolo draconico: Apprendi lingua e poteri draconici.\n6|Ali spiegate: Spieghi ali durante il movimento.\n11|Aspetto del dragone: Generi un’aura draconica.\n17|Aspetto ascendente: Potenzi soffio, percezione e aura.", "Monaco|Via del Kensei": "3|Parata agile: Potenzi la CA combinando arma e colpi senz’armi.\n3|Tiro del kensei: Aumenti i danni a distanza.\n3|Via del kensei: Scegli armi e competenze del kensei.\n6|Tutt’uno con la lama: Infondi energia nei colpi dell’arma.\n11|Affilare la lama: Potenzi temporaneamente l’arma.\n17|Precisione infallibile: Ripeti un attacco mancato.", "Monaco|Via dell’Ubriaco": "3|Competenze bonus: Competenze aggiuntive della specializzazione — Intrattenere, scorte da mescitore.\n3|Tecnica dell’ubriaco: La raffica permette disimpegno e movimento.\n6|Rialzarsi d’un balzo: Ti rialzi spendendo poco movimento.\n6|Reindirizzare attacco: Devii un attacco mancato verso un’altra creatura.\n6|Ondeggiare brillo: Migliori recupero e deviazione dei colpi.\n11|Fortuna dell’ubriacone: Annulli svantaggio spendendo ki.\n17|Frenesia inebriata: Moltiplichi i colpi contro avversari diversi.", "Monaco|Via del Sé Astrale": "3|Braccia del sé astrale: Manifesti braccia spirituali dalla portata estesa.\n3|Forme del sé astrale: Scegli l’aspetto della manifestazione.\n6|Volto del sé astrale: Potenzi sensi e comunicazione.\n11|Corpo del sé astrale: Il corpo astrale devia energia e potenzia colpi.\n17|Sé astrale risvegliato: Manifesti l’intero corpo astrale.", "Monaco|Via della Lunga Morte": "3|Tocco della morte: Ottieni PF temporanei quando riduci a 0 PF un nemico vicino.\n6|Ora della mietitura: Spaventi le creature circostanti.\n11|Padronanza della morte: Spendi ki per restare a 1 PF.\n17|Tocco della lunga morte: Scarichi energia necrotica con il tocco.", "Monaco|Via della Misericordia": "3|Mano del danno: Aggiungi danni necrotici a un colpo.\n3|Mano della guarigione: Curi tramite il tocco.\n3|Strumenti della misericordia: Competenze aggiuntive della specializzazione — Intuizione, Medicina, borsa da erborista.\n6|Tocco del medico: Rimuovi condizioni o avveleni il nemico.\n11|Raffica di guarigione e danno: Combini cure e danni nella raffica.\n17|Mano della misericordia suprema: Riporti in vita un defunto recente.", "Monaco|Via dell’Anima Solare": "3|Dardo solare radioso: Scagli energia solare a distanza.\n6|Colpo ad arco rovente: Dopo gli attacchi scateni fiamme.\n11|Esplosione solare rovente: Generi un’esplosione radiosa.\n17|Scudo solare: Emetti luce e punisci chi ti colpisce.", "Monaco|Via dell’Ombra": "3|Arti dell’ombra: Usi tecniche di oscurità e furtività.\n6|Passo d’ombra: Ti teletrasporti tra le ombre.\n11|Manto d’ombre: Diventi invisibile nelle ombre.\n17|Opportunista: Sfrutti un colpo alleato per attaccare.", "Monaco (2024)|Guerriero della Mano Aperta": "3|Tecnica della mano aperta: La raffica può spingere, atterrare o impedire reazioni.\n6|Integrità del corpo: Recuperi PF con la disciplina interiore.\n11|Passo lesto: Combini tecniche e movimento rapido.\n17|Palmo tremante: Inneschi vibrazioni distruttive ritardate.", "Monaco (2024)|Guerriero della Misericordia": "3|Mano del danno: Aggiungi danni necrotici a un colpo.\n3|Mano della guarigione: Curi tramite il tocco.\n3|Strumenti della misericordia: Competenze aggiuntive della specializzazione — Intuizione, Medicina, borsa da erborista.\n6|Tocco del medico: Rimuovi condizioni o avveleni il nemico.\n11|Raffica di guarigione e danno: Combini cure e danni nella raffica.\n17|Mano della misericordia suprema: Riporti in vita un defunto recente.", "Monaco (2024)|Guerriero delle Arti Mistiche": "3|Incantesimi: Ottieni incantesimi con progressione a un terzo e usi Saggezza.\n6|Stile di combattimento mistico: Integra magia e arti marziali.\n6|Focus mistico: Usi il focus per la magia mistica.\n11|Colpo concentrato: Canalizzi il focus in un colpo.\n17|Stile di combattimento mistico migliorato: Migliori l’integrazione fra colpi e magie.", "Monaco (2024)|Guerriero dell’Ombra": "3|Arti dell’ombra: Usi tecniche di oscurità e furtività.\n3|Oscurità: Crei oscurità magica.\n3|Scurovisione: Ottieni o estendi scurovisione.\n3|Figure d’ombra: Crei illusioni minori.\n6|Passo d’ombra: Ti teletrasporti tra le ombre.\n11|Passo d’ombra migliorato: Teletrasporti più liberamente e colpisci.\n17|Manto d’ombre: Diventi invisibile nelle ombre.", "Paladino (2024)|Giuramento dei Geni Nobili": "3|Schiacciamento del dao: Opzione di punizione legata alla terra.\n3|Fuga del djinni: Opzione di punizione legata all’aria.\n3|Furia dell’efreeti: Opzione di punizione legata al fuoco.\n3|Punizione elementale: Applichi un effetto elementale alla punizione.\n3|Incantesimi della sottoclasse: Prepari magie dei geni.\n3|Splendore del genio: Manifesti la magnificenza dei geni.\n3|Impeto del marid: Opzione di punizione legata all’acqua.\n7|Aura di protezione elementale: Proteggi il gruppo dall’energia elementale.\n15|Rimprovero elementale: Contrattacchi con energia elementale.\n20|Nobile discendente: Manifesti la potenza di un genio nobile.", "Paladino (2024)|Giuramento di Devozione": "3|Incantesimi della sottoclasse: Prepari magie della Devozione.\n3|Arma sacra: Consacri un’arma aumentando la precisione.\n7|Aura di devozione: Proteggi gli alleati dallo charme.\n15|Punizione protettiva: Una punizione protegge gli alleati.\n20|Nimbo sacro: Irradi luce sacra offensiva.", "Paladino (2024)|Giuramento di Gloria": "3|Punizione ispiratrice: Una punizione distribuisce PF temporanei.\n3|Incantesimi della sottoclasse: Prepari magie della Gloria.\n3|Atleta impareggiabile: Potenzi imprese atletiche e salti.\n7|Aura di alacrità: Aumenti la velocità degli alleati.\n15|Difesa gloriosa: Proteggi con una reazione e puoi contrattaccare.\n20|Leggenda vivente: Incarni un eroe leggendario.", "Paladino (2024)|Giuramento di Vendetta": "3|Incantesimi della sottoclasse: Prepari magie della Vendetta.\n3|Voto di inimicizia: Ottieni vantaggio contro la preda.\n7|Vendicatore implacabile: Insegui dopo un attacco di opportunità.\n15|Anima della vendetta: Reagisci agli attacchi della preda.\n20|Angelo vendicatore: Assumi forma alata terrificante.", "Ranger|Cacciatore delle Tenebre": "3|Agguato terrificante: Potenzi l’inizio del combattimento.\n3|Magia del predatore delle tenebre: Impari magie da predatore delle tenebre.\n3|Vista nell’ombra: Migliori la vista al buio e sfuggi alla scurovisione.\n7|Mente d’acciaio: Rafforzi i TS mentali.\n11|Raffica del predatore: Potenzi la sequenza di attacchi.\n15|Schivata d’ombra: Usi le ombre per evitare un colpo.", "Ranger|Custode dello Sciame": "3|Sciame raccolto: Uno sciame ferisce o sposta dopo un colpo.\n3|Magia del custode dello sciame: Apprendi magie dello sciame.\n7|Marea brulicante: Lo sciame ti solleva in volo.\n11|Sciame possente: Lo sciame infligge più danni e offre controllo.\n15|Dispersione nello sciame: Lo sciame assorbe danni e ti teletrasporta.", "Ranger|Guardiano Drago": "3|Dono draconico: Ottieni draconico e magia minore.\n3|Compagno draco: Richiami un draco alleato.\n7|Legame di zanna e scaglia: Cresce il draco e condividi resistenze.\n11|Soffio del draco: Tu o il draco sprigionate un soffio.\n15|Legame perfezionato: Il draco cresce e protegge il cavaliere.", "Ranger|Signore delle Bestie": "3|Compagno primordiale (opzionale): Evochi una bestia primordiale.\n3|Compagno del ranger: Ottieni un compagno animale.\n7|Addestramento eccezionale: Il compagno esegue manovre più complesse.\n11|Furia bestiale: Il compagno attacca più volte.\n15|Condividere incantesimi: Estendi al compagno magie personali.", "Ranger|Cacciatore di Mostri": "3|Senso del cacciatore: Identifichi difese e debolezze.\n3|Magia dell’uccisore di mostri: Apprendi magie contro mostri.\n3|Preda dell’uccisore: Marchi un bersaglio per danni extra.\n7|Difesa soprannaturale: Migliori i tiri contro la preda.\n11|Nemesi degli incantatori: Ostacoli incantesimi e teletrasporto.\n15|Contromossa dell’uccisore: Reagisci ai poteri della vittima con un attacco.", "Ranger|Vagabondo Fatato": "3|Colpi terrificanti: Aggiungi danni psichici agli attacchi.\n3|Magia del viandante fatato: Apprendi magie fatate.\n3|Fascino ultraterreno: La Saggezza potenzia le prove sociali.\n7|Inganno seducente: Ridirigi effetti di charme e paura.\n11|Rinforzi fatati: Evochi rinforzi fatati.\n15|Viandante delle nebbie: Condividi teletrasporti con gli alleati.", "Ranger|Viandante dell’Orizzonte": "3|Individuare portali: Localizzi portali planari.\n3|Magia del camminatore dell’orizzonte: Apprendi magie di viaggio planare.\n3|Guerriero planare: Converti il colpo in danni da forza.\n7|Passo etereo: Entri brevemente nel Piano Etereo.\n11|Colpo distante: Ti teletrasporti tra gli attacchi.\n15|Difesa spettrale: Resisti a un attacco grazie alla traslazione.", "Ranger (2024)|Cacciatore delle Tenebre": "3|Agguato terrificante: Potenzi l’inizio del combattimento.\n3|Incantesimi della sottoclasse: Prepari magie delle tenebre.\n3|Vista nell’ombra: Migliori la vista al buio e sfuggi alla scurovisione.\n7|Mente d’acciaio: Rafforzi i TS mentali.\n11|Raffica del predatore: Potenzi la sequenza di attacchi.\n15|Schivata d’ombra: Usi le ombre per evitare un colpo.", "Ranger (2024)|Custode del Vuoto": "3|Incantesimi della sottoclasse: Prepari magie del custode.\n3|Ira della natura selvaggia: Scateni la furia della natura.\n7|Potenza famelica: Trai vigore dalla fame soprannaturale.\n11|Putrefazione e violenza: Combini decomposizione e colpi violenti.\n15|Potenza antica: Incanali una forza antica.", "Ranger (2024)|Signore delle Bestie": "3|Compagno primordiale: Evochi una bestia primordiale.\n7|Addestramento eccezionale: Il compagno esegue manovre più complesse.\n11|Furia bestiale: Il compagno attacca più volte.\n15|Condividere incantesimi: Estendi al compagno magie personali.", "Ranger (2024)|Viandante Fatato": "3|Colpi terrificanti: Aggiungi danni psichici agli attacchi.\n3|Incantesimi della sottoclasse: Prepari magie fatate.\n3|Fascino ultraterreno: La Saggezza potenzia le prove sociali.\n7|Inganno seducente: Ridirigi effetti di charme e paura.\n11|Rinforzi fatati: Evochi rinforzi fatati.\n15|Viandante delle nebbie: Condividi teletrasporti con gli alleati.", "Ranger (2024)|Viandante Invernale": "3|Esploratore gelido: Ti adatti ai climi gelidi.\n3|Brina del cacciatore: Avvolgi la preda nel gelo.\n3|Incantesimi della sottoclasse: Prepari magie invernali.\n7|Anima fortificante: Rinforzi la vitalità con il potere invernale.\n11|Punizione gelida: Reagisci agli attacchi con il gelo.\n15|Infestazione gelida: Manifesti il potere spettrale dell’inverno.", "Stregone|Anima Divina": "1|Magia divina: Accedi alla magia del chierico.\n1|Favorito dagli dei: Aggiungi dadi a un attacco o TS fallito.\n6|Guarigione potenziata: Ripeti dadi di guarigione.\n14|Ali ultraterrene: Manifesti ali soprannaturali.\n18|Recupero ultraterreno: Recuperi vitalità quando sei gravemente ferito.", "Stregone|Anima Meccanica": "1|Magia meccanica: Apprendi magie dell’ordine.\n1|Ristabilire l’equilibrio: Annulli vantaggio o svantaggio.\n6|Bastione della legge: Crei una barriera che assorbe danni.\n14|Trance dell’ordine: Stabilizzi i tiri e impedisci vantaggio nemico.\n18|Cavalcata meccanica: Richiami spiriti per curare, riparare e dissolvere.", "Stregone|Magia Selvaggia": "1|Maree del caos: Ottieni vantaggio rischiando un’ondata selvaggia.\n1|Impulso di magia selvaggia: La magia scatena effetti casuali.\n6|Piegare la fortuna: Modifichi il tiro di un altro spendendo punti.\n14|Caos controllato: Scegli tra due esiti della magia selvaggia.\n18|Bombardamento di incantesimi: Aumenti i danni di dadi al massimo.", "Stregone|Magia delle Ombre": "1|Occhi del buio: Ottieni scurovisione e controlli l’oscurità.\n1|Forza della tomba: Un TS può evitarti di crollare a 0 PF.\n6|Segugio del malaugurio: Uno spirito canino insegue e indebolisce una vittima.\n14|Camminare nell’ombra: Ti teletrasporti tra le ombre.\n18|Forma d’ombra: Assumi una forma resistente e incorporea.", "Stregone|Mente Aberrante": "1|Incantesimi della sottoclasse: Apprendi magie psioniche.\n1|Linguaggio telepatico: Crei un collegamento mentale.\n6|Stregoneria psionica: Lanci magie psioniche con punti stregoneria.\n6|Difese psichiche: Resisti ai danni psichici e al controllo.\n14|Rivelazione nella carne: Modifichi il corpo per adattarlo.\n18|Implosione distorcente: Ti teletrasporti attirando i nemici.", "Stregone|Piromante (Kaladesh)": "1|Cuore di fuoco: I tuoi incantesimi di fuoco bruciano i vicini.\n6|Fuoco nelle vene: Resisti al fuoco e superi le resistenze.\n14|Furia del piromante: Reagisci agli attacchi con fiamme.\n18|Anima infuocata: Ottieni immunità al fuoco e superi difese nemiche.", "Stregone|Stregoneria Lunare": "1|Incarnazione lunare: Scegli una fase lunare con magie proprie.\n1|Fuoco lunare: Estendi Fiamma sacra a due vittime.\n6|Doni lunari: Riduci costi di metamagia secondo la fase.\n6|Crescente e calante: Cambi fase spendendo punti.\n14|Potenziamento lunare: Ottieni benefici passivi della fase.\n18|Fenomeno lunare: Scateni un effetto associato alla fase.", "Stregone|Magia della Tempesta": "1|Magia tempestosa: Voli brevemente mentre lanci magie.\n1|Voce del vento: Apprendi il Primordiale.\n6|Cuore della tempesta: Resisti a fulmini e tuoni e danneggi i vicini.\n6|Guida della tempesta: Controlli localmente vento e pioggia.\n14|Furia della tempesta: Reagisci ai colpi con fulmini e spinte.\n18|Anima del vento: Ottieni immunità tempestose e volo condivisibile.", "Stregone (2024)|Stregoneria Draconica": "3|Incantesimi della sottoclasse: Prepari magie draconiche.\n3|Resilienza draconica: Aumenti PF e difesa senza armatura.\n6|Affinità elementale: Potenzi le magie dell’elemento affine.\n14|Ali di drago: Manifesti ali che consentono il volo.\n18|Compagno drago: Richiami un drago alleato.", "Stregone (2024)|Stregoneria Meccanica": "3|Incantesimi della sottoclasse: Prepari magie dell’ordine.\n3|Ristabilire l’equilibrio: Annulli vantaggio o svantaggio.\n6|Bastione della legge: Crei una barriera che assorbe danni.\n14|Trance dell’ordine: Stabilizzi i tiri e impedisci vantaggio nemico.\n18|Cavalcata meccanica: Richiami spiriti per curare, riparare e dissolvere.", "Stregone (2024)|Stregoneria Selvaggia": "3|Maree del caos: Ottieni vantaggio rischiando un’ondata selvaggia.\n3|Impulso di magia selvaggia: La magia scatena effetti casuali.\n6|Piegare la fortuna: Modifichi il tiro di un altro spendendo punti.\n14|Caos controllato: Scegli tra due esiti della magia selvaggia.\n18|Impulso domato: Scegli un risultato della magia selvaggia.", "Stregone (2024)|Stregoneria del Fuoco Magico": "3|Fiamme rinvigorenti: Opzione che concede PF temporanei.\n3|Fuoco radioso: Opzione che infligge danni da fuoco o radiosi.\n3|Esplosione di fuoco magico: Spendere punti stregoneria libera una vampa.\n3|Incantesimi della sottoclasse: Prepari magie del fuoco magico.\n6|Assorbire incantesimi: Assorbi potere tramite Controincantesimo.\n14|Fuoco magico affinato: Aumenti la potenza della vampa.\n18|Corona di fuoco magico: Trasformi la magia innata con il fuoco magico.", "Stregone (2024)|Stregoneria dell’Ombra": "3|Potere dell’ombra: Vedi al buio e domini le ombre.\n3|Incantesimi della sottoclasse: Prepari magie d’Ombra.\n6|Bestie del malaugurio: Richiami bestie d’ombra contro una preda.\n14|Camminare nell’ombra: Ti teletrasporti tra le ombre.\n18|Forma d’ombra: Assumi una forma resistente e incorporea.", "Warlock|Celestiale": "1|Trucchetti bonus: Ottieni trucchetti aggiuntivi.\n1|Luce guaritrice: Distribuisci cure a distanza con una riserva di dadi.\n6|Anima radiosa: Potenzi danni radiosi o di fuoco.\n10|Resilienza celestiale: Distribuisci PF temporanei dopo il riposo.\n14|Vendetta rovente: Ti rialzi in un’esplosione di luce.", "Warlock|Genio": "1|Riposo imbottigliato: Entri nel recipiente del genio.\n1|Ira del genio: Aggiungi danni elementali a un colpo.\n1|Ricettacolo del genio: Ottieni il recipiente magico del patrono.\n6|Dono elementale: Resisti all’elemento e voli.\n10|Ricettacolo santuario: Ospiti alleati nel recipiente per riposare.\n14|Desiderio limitato: Richiedi l’effetto di un incantesimo limitato.", "Warlock|Grande Antico": "1|Mente risvegliata: Comunichi telepaticamente.\n6|Interdizione entropica: Penalizzi un attacco per ottenere vantaggio.\n10|Scudo del pensiero: Proteggi i pensieri e rifletti danni psichici.\n14|Creare servitore: Soggioghi mentalmente un incapacitato.", "Warlock|Non Morto": "1|Forma del terrore: Assumi una forma terrificante.\n6|Toccato dalla tomba: Riduci i bisogni vitali e potenzi danni necrotici.\n10|Guscio necrotico: Resisti alla morte con energia necrotica.\n14|Proiezione spirituale: Separi lo spirito dal corpo.", "Warlock|Lama Maledetta": "1|Guerriero del sortilegio: Usi Carisma per attaccare con l’arma scelta.\n1|Maledizione della lama del sortilegio: Maledici una vittima per migliorare danni e critici.\n6|Spettro maledetto: Vincoli lo spettro di un nemico caduto.\n10|Armatura dei sortilegi: La maledizione può annullare un attacco.\n14|Maestro dei sortilegi: Trasferisci la maledizione dopo una sconfitta.", "Warlock|Signore delle Fate": "1|Presenza fatata: Ammali o spaventi i vicini.\n6|Fuga nebbiosa: Diventi invisibile e ti teletrasporti dopo un danno.\n10|Difese seducenti: Resisti allo charme e lo ritorci.\n14|Delirio oscuro: Imprigioni una mente in un’illusione.", "Warlock|L’Imperituro": "1|Tra i morti: I non morti esitano ad attaccarti.\n6|Sfidare la morte: Recuperi PF salvando un morente o te stesso.\n10|Natura imperitura: Superi necessità biologiche e invecchi lentamente.\n14|Vita indistruttibile: Rigeneri PF e riattacchi parti del corpo.", "Warlock|Insondabile": "1|Dono del mare: Respiri sott’acqua e nuoti rapidamente.\n1|Tentacolo degli abissi: Evochi un tentacolo che colpisce e rallenta.\n6|Spira guardiana: Il tentacolo assorbe danni.\n6|Anima oceanica: Resisti al freddo e comunichi sott’acqua.\n10|Tentacoli afferranti: Potenzi Tentacoli neri di Evard.\n14|Tuffo insondabile: Teletrasporti il gruppo verso acqua conosciuta.", "Warlock (2024)|Patrono Celestiale": "3|Incantesimi della sottoclasse: Prepari magie celestiali.\n3|Luce guaritrice: Distribuisci cure a distanza con una riserva di dadi.\n6|Anima radiosa: Potenzi danni radiosi o di fuoco.\n10|Resilienza celestiale: Distribuisci PF temporanei dopo il riposo.\n14|Vendetta rovente: Ti rialzi in un’esplosione di luce.", "Warlock (2024)|Patrono Grande Antico": "3|Mente risvegliata: Comunichi telepaticamente.\n3|Incantesimi della sottoclasse: Prepari magie del Grande Antico.\n3|Incantesimi della sottoclasse: Alterando le magie produci effetti psichici.\n6|Combattente chiaroveggente: Sfrutti il legame mentale per prevedere attacchi.\n10|Sortilegio occulto: La maledizione penalizza anche i TS.\n10|Scudo del pensiero: Proteggi i pensieri e rifletti danni psichici.\n14|Creare servitore: Soggioghi mentalmente un incapacitato.", "Warlock (2024)|Patrono Immondo": "3|Benedizione dell’Oscuro: Ottieni PF temporanei alla sconfitta di un nemico.\n3|Incantesimi della sottoclasse: Prepari magie infernali.\n6|Fortuna dell’Oscuro: Aggiungi un dado a una prova o TS.\n10|Resilienza immonda: Scegli una resistenza dopo il riposo.\n14|Scagliare all’inferno: Bandisci brevemente una vittima negli inferi.", "Warlock (2024)|Patrono Non Morto": "3|Forma del terrore: Assumi una forma terrificante.\n3|Incantesimi della sottoclasse: Prepari magie dei non morti.\n6|Toccato dalla tomba: Riduci i bisogni vitali e potenzi danni necrotici.\n10|Guscio necrotico: Resisti alla morte con energia necrotica.\n14|Terrore superiore: Potenzi la forma terrificante.", "Warlock (2024)|Patrono Vestigio": "3|Compagno vestigio: Manifesti un compagno legato al patto.\n3|Incantesimi della sottoclasse: Il compagno concede magie di dominio.\n6|Potere del vestigio: Il compagno recupera potere con il riposo breve.\n10|Recupero del vestigio: Intervieni quando il compagno cade a 0 PF.\n14|Parvenza di vita: Il compagno assume una forma superiore temporanea."});
 function subx(cls){return(SUBX[cls]||'').split(';').filter(Boolean).map(s=>s.split('|'))}
 function subs(cls){const c=CL[cls];return c?[c.s.n,...subx(cls).map(a=>a[0])]:[]}
 function subSrc(cls,n){const a=subx(cls).find(z=>z[0]===n);return a?a[1]:'MdG'}
@@ -2107,7 +3104,7 @@ return `<label class="w2">Classe<select onchange="bld('${id}','cls',this.value)"
 function aut(p){const x=p.x,c=CL[x.cls],r=RC[x.rc],lv=Math.min(20,Math.max(1,+p.lv||1)),E=eqc(p),M=k=>Math.floor(((+E.st[k]||10)-10)/2),d=s=>s.split('\n').map(l=>l.split('|')).filter(a=>+a[0]<=lv).map(a=>`<div class="sub"><b>Lv ${a[0]}</b> ${esc(a[1].replace(/#/g,Math.ceil(lv/2)))}</div>`).join('');
 if(!c&&!r)return '<div class="sub">Scegli classe e razza per compilare in automatico privilegi, competenze, tratti e incantesimi.</div>';let h='';
 if(c){h+=`<h2>${x.cls}, livello ${lv}</h2><div class="sub">Dado vita ${c.d}. Tiri salvezza: ${c.sv.replace(',',' e ')}. ${esc(c.p)}</div><h2>Privilegi di classe</h2>${d(c.f)}`;if(x.sub&&c.s){if(x.sub===c.s.n)h+=`<h2>${c.s.n}</h2>${d(c.s.f)}`;else if(SUBF[x.cls+'|'+x.sub])h+=`<h2>${esc(x.sub)}</h2>${d(SUBF[x.cls+'|'+x.sub])}`;else h+=`<h2>${esc(x.sub)}</h2><div class="sub">Fonte: ${esc(subSrc(x.cls,x.sub))}. Le capacità di questa sottoclasse non sono precompilate: annotale in "Privilegi e capacità" dal manuale.</div>`};
-if(c.k){const ct=c.ct?(lv>=10?c.ct[2]:lv>=4?c.ct[1]:c.ct[0]):0,pr=c.pr?Math.max(1,M(c.pr)+(c.k==='H'?Math.floor(lv/2):lv)):0;h+=`<h2>Incantesimi</h2><div class="sub">Caratteristica: ${c.sa}. ${ct?'Trucchetti conosciuti: '+ct+'. ':''}${pr?'Incantesimi preparati: '+pr+'. ':'Incantesimi conosciuti: vedi la tabella della classe. '}${c.k==='W'?'Gli slot del patto si recuperano con il riposo breve.':'Gli slot sono impostati qui sotto.'}</div>`}}
+if(c.k){const ct=c.ct?(lv>=10?c.ct[2]:lv>=4?c.ct[1]:c.ct[0]):0,pr=c.pr?Math.max(1,M(c.pr)+(c.k==='H'||c.k==='A'?Math.floor(lv/2):lv)):0;h+=`<h2>Incantesimi</h2><div class="sub">Caratteristica: ${c.sa}. ${ct?'Trucchetti conosciuti: '+ct+'. ':''}${pr?'Incantesimi preparati: '+pr+'. ':'Incantesimi conosciuti: vedi la tabella della classe. '}${c.k==='W'?'Gli slot del patto si recuperano con il riposo breve.':'Gli slot sono impostati qui sotto.'}</div>`}}
 if(r)h+=`<h2>${x.rc}</h2><div class="sub">Velocità ${r.sp} m</div>${r.t.split(';').map(t=>`<div class="sub">${esc(t)}</div>`).join('')}`;return h}
 let LT='m',LQm='',LQo='',LP='',LB=0,LC='',LTr=0,LGT=[],LMSG='';
 const pk=a=>a[Math.floor(Math.random()*a.length)];
