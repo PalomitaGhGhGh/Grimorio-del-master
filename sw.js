@@ -13,7 +13,8 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET')return;
   const u=new URL(r.url);
-  const fresh=r.mode==='navigate'||u.pathname.endsWith('index.html')||u.pathname.endsWith('version.json');
+  // anche i file della stanza (js/): prima la rete, così le correzioni arrivano subito
+  const fresh=r.mode==='navigate'||u.pathname.endsWith('index.html')||u.pathname.endsWith('version.json')||(u.origin===location.origin&&u.pathname.includes('/js/'));
   if(fresh){
     e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
   }else{

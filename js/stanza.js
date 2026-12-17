@@ -1,0 +1,103 @@
+/* Stanza di gioco: collegamento tra l'Atelier del master (principale) e i telefoni dei giocatori.
+   File identico nell'Atelier delle Mappe (js/stanza.js) e nella Pergamena (js/stanza.js): se lo cambi, copialo nell'altro.
+
+   Come Magic Play&Print: una stella con un capo. L'Atelier in gioco apre la stanza con un codice di 4 lettere,
+   i telefoni entrano con quel codice e parlano solo con lui. Il trasporto è WebRTC con PeerJS: internet serve
+   per presentarsi (server pubblico gratuito di PeerJS), poi i dati vanno diretti tra i dispositivi.
+   Il trasporto sta tutto qui dentro: domani si può cambiare (stanza Cloudflare, Nearby) senza toccare le app.
+
+   Busta di ogni messaggio: { v: 1, tipo, dati, n, t }   (n = numero progressivo di chi manda)
+   Tipi in uso:  ciao (telefono → master: chi sono)  ·  benvenuto (master → telefono)  ·  tavolo (master → tutti: la mappa
+   scheletrica come la vede quel giocatore)  ·  muovi (telefono → master)  ·  scheda (telefono → master: copia della scheda)
+   Prove senza internet: ?peer=localhost:9000 usa un server PeerJS locale (npx peer --port 9000). */
+(function () {
+  const PREFISSO = 'atelier-delle-mappe-v1-';
+  const LETTERE_C = 'BCDFGLMNPRSTVZ', LETTERE_V = 'AEIOU';
+  const nuovoCodice = () => { const c = () => LETTERE_C[Math.floor(Math.random() * LETTERE_C.length)], v = () => LETTERE_V[Math.floor(Math.random() * LETTERE_V.length)]; return c() + v() + c() + v(); };
+  const pulisci = c => String(c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  function opzioniPeer() {
+    const q = new URLSearchParams(location.search).get('peer') || localStorage.getItem('stanza.peer');
+    if (!q) return { debug: 0 };
+    const [host, port] = q.split(':');
+    return { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:' && host !== 'localhost', debug: 0 };
+  }
+  const busta = (n, tipo, dati) => ({ v: 1, tipo, dati, n, t: Date.now() });
+
+  // ---------- Principale (Atelier del master) ----------
+  function apri(codice, f = {}) {
+    codice = pulisci(codice) || nuovoCodice();
+    const conn = new Map(); // id telefono → { c, info }
+    let peer = null, n = 0, chiusa = false, tentativi = 0;
+    const st = { codice, stato: 'apertura', giocatori: () => [...conn.values()].map(x => x.info) };
+    const stato = s => { st.stato = s; f.stato && f.stato(s, st); };
+    function avvia() {
+      peer = new Peer(PREFISSO + codice, opzioniPeer());
+      peer.on('open', () => { tentativi = 0; stato('aperta'); });
+      peer.on('connection', c => {
+        c.on('data', m => {
+          if (!m || m.v !== 1) return;
+          if (m.tipo === 'ciao') {
+            const info = Object.assign({}, m.dati, { id: m.dati && m.dati.id || c.peer });
+            const vecchia = conn.get(info.id); if (vecchia && vecchia.c !== c) try { vecchia.c.close(); } catch (e) {}
+            conn.set(info.id, { c, info }); c._id = info.id;
+            c.send(busta(++n, 'benvenuto', { codice }));
+            f.entra && f.entra(info, st); stato('aperta'); return;
+          }
+          if (c._id) f.messaggio && f.messaggio(m, conn.get(c._id).info, st);
+        });
+        c.on('close', () => { if (c._id && conn.get(c._id) && conn.get(c._id).c === c) { const info = conn.get(c._id).info; conn.delete(c._id); f.esce && f.esce(info, st); stato('aperta'); } });
+      });
+      peer.on('error', e => {
+        if (e.type === 'unavailable-id') { // codice già in uso da un'altra stanza: se ne sceglie un altro
+          if (f.codiceOccupato) { try { peer.destroy(); } catch (x) {} codice = st.codice = nuovoCodice(); f.codiceOccupato(codice); avvia(); return; }
+        }
+        if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(e.type)) riprova();
+        f.errore && f.errore(e);
+      });
+      peer.on('disconnected', () => { if (!chiusa) riprova(); });
+    }
+    function riprova() {
+      if (chiusa) return; stato('rete');
+      setTimeout(() => { if (chiusa) return; try { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); else if (!peer || peer.destroyed) avvia(); } catch (e) { avvia(); } }, Math.min(15000, 2000 * ++tentativi));
+    }
+    avvia();
+    st.invia = (id, tipo, dati) => { const x = conn.get(id); if (x && x.c.open) x.c.send(busta(++n, tipo, dati)); };
+    st.inviaTutti = (tipo, datiPer) => { for (const [id, x] of conn) if (x.c.open) x.c.send(busta(++n, tipo, typeof datiPer === 'function' ? datiPer(x.info) : datiPer)); };
+    st.chiudi = () => { chiusa = true; try { peer && peer.destroy(); } catch (e) {} conn.clear(); stato('chiusa'); };
+    return st;
+  }
+
+  // ---------- Ospite (telefono del giocatore) ----------
+  function entra(codice, ciao, f = {}) {
+    codice = pulisci(codice);
+    let peer = null, c = null, n = 0, chiusa = false, tentativi = 0, timer = 0;
+    const st = { codice, stato: 'collegamento' };
+    const stato = s => { st.stato = s; f.stato && f.stato(s, st); };
+    function avvia() {
+      if (!peer || peer.destroyed) {
+        peer = new Peer(opzioniPeer());
+        peer.on('open', collega);
+        peer.on('error', e => { f.errore && f.errore(e); if (e.type === 'peer-unavailable') stato('assente'); riprova(); });
+        peer.on('disconnected', () => riprova());
+      } else if (peer.disconnected) peer.reconnect(); else collega();
+    }
+    function collega() {
+      if (chiusa) return;
+      c = peer.connect(PREFISSO + codice, { reliable: true });
+      c.on('open', () => { tentativi = 0; c.send(busta(++n, 'ciao', ciao())); });
+      c.on('data', m => {
+        if (!m || m.v !== 1) return;
+        if (m.tipo === 'benvenuto') { stato('dentro'); return; }
+        f.messaggio && f.messaggio(m, st);
+      });
+      c.on('close', () => { if (!chiusa) { stato('rete'); riprova(); } });
+    }
+    function riprova() { if (chiusa) return; clearTimeout(timer); timer = setTimeout(avvia, Math.min(15000, 2000 * ++tentativi)); }
+    avvia();
+    st.invia = (tipo, dati) => { if (c && c.open) { c.send(busta(++n, tipo, dati)); return true; } return false; };
+    st.esci = () => { chiusa = true; clearTimeout(timer); try { c && c.close(); peer && peer.destroy(); } catch (e) {} stato('fuori'); };
+    return st;
+  }
+
+  window.Stanza = { apri, entra, nuovoCodice, pulisci };
+})();

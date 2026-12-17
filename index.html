@@ -3680,5 +3680,8 @@ function installaApp(){if(installPrompt){installPrompt.prompt();installPrompt=nu
 function appInstallata(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
+<script src="js/lib/peerjs.min.js"></script>
+<script src="js/stanza.js"></script>
+<script src="js/stanza-grimorio.js"></script>
 </body>
 </html>
