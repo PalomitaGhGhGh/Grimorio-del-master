@@ -14,15 +14,19 @@
   const st = document.createElement('style');
   st.textContent = `#mapc .tatl{overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;max-height:62vh;border:1px solid #7b5b3b;border-radius:10px;background:#efe3c2}
 #mapc .tatl canvas{display:block;touch-action:none}#mapc .tatlleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;opacity:.85;margin-top:6px}
+#mapc .tatlmappe{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mapc .tatlmappe button{padding:5px 10px;font-size:13px}#mapc .tatlmappe button.on{background:#d9a944;color:#2a2320}
+#mapc .tatlarr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px 10px;border:2px solid #d9a944;border-radius:10px}#mapc .tatlarr span{flex:1 1 100%}
 #mapc .tatlleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}`;
   document.head.appendChild(st);
 
   function vMapAtelier() {
     const m = M;
     return `<section class="card mapc" id="mapc"><div class="mapt"><h2>Mappa dell’Atelier <small class="mg2zoom">un dito scorre · due dita zoom</small></h2></div>
+${(m.mappe || []).length > 1 ? `<div class="tatlmappe">${m.mappe.map(x => `<button class="${x.origine === m.origine ? 'on' : ''}" onclick="StanzaAtelier.manda('guarda',{origine:'${esc(x.origine)}'})">${esc(x.nome)}${x.eroi ? ` · ${x.eroi} ${x.eroi === 1 ? 'eroe' : 'eroi'}` : ''}</button>`).join('')}</div>` : ''}
+${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato in <b>${esc(m.arrivo.verso)}</b>. Porti tutto il gruppo?</span><button class="pri" onclick="StanzaAtelier.manda('porta-gruppo',{si:1})">Porta tutto il gruppo</button><button onclick="StanzaAtelier.manda('porta-gruppo',{})">Solo lui</button></div>` : ''}
 <div class="tatl" id="tatl"><canvas id="tatlc"></canvas></div>
 <div class="dmsg i" id="tatlmsg">${esc(INFO || 'Tocca una pedina e poi una casella per spostarla. Tocca una porta per selezionarla, poi ogni tocco la apre o la chiude.')}</div>
-<div class="tatlleg"><span><i style="background:#2b6fb8"></i>Eroi</span><span><i style="background:#b23a2c"></i>Creature</span><span><i style="background:#8a4b1c"></i>Porta chiusa</span><span><i style="background:#5f9a3a"></i>Porta aperta</span><span><i style="background:#7d4fb0"></i>Passaggio segreto</span><span><i style="background:#9cc3d8"></i>Acqua</span></div>
+<div class="tatlleg"><span><i style="background:#2b6fb8"></i>Eroi</span><span><i style="background:#b23a2c"></i>Creature</span><span><i style="background:#8a4b1c"></i>Porta chiusa</span><span><i style="background:#5f9a3a"></i>Porta aperta</span><span><i style="background:#7d4fb0"></i>Passaggio segreto</span><span><i style="background:#1f6e80;border-radius:50%"></i>Passaggio</span><span><i style="background:#9cc3d8"></i>Acqua</span></div>
 <div class="row" style="margin-top:6px"><button onclick="StanzaAtelier.portaCreature()">Porta nello scontro le creature dell’Atelier</button></div>
 <div class="sub">${esc(m.nome || '')} · ${m.w}×${m.h} caselle · la mappa si cambia dall’Atelier (pedine, porte, luci, nebbia). Gli eroi si legano da soli per nome.</div></section>`;
   }
@@ -46,6 +50,12 @@
     for (let y = 0; y <= T.h; y++) { g.moveTo(0, y * C + .5); g.lineTo(W, y * C + .5); }
     g.stroke();
     for (const o of T.ostacoli || []) { g.fillStyle = 'rgba(90,82,72,.55)'; g.beginPath(); g.arc(o.x * C, o.y * C, Math.max(.25, o.r) * C, 0, 7); g.fill(); }
+    for (const q of T.passaggi || []) {
+      const x = q.x * C, y = q.y * C, R = Math.max(7, C * .34);
+      g.globalAlpha = q.nascosto ? .6 : 1; g.fillStyle = q.chiuso ? 'rgba(90,70,50,.85)' : q.nascosto ? 'rgba(125,79,176,.9)' : 'rgba(31,110,128,.88)'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+      g.strokeStyle = '#fbf3de'; g.lineWidth = Math.max(1.5, C * .06); g.setLineDash([3, 2]); g.beginPath(); g.arc(x, y, R - 2, 0, 7); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#fbf3de'; g.font = `700 ${Math.round(R * 1.1)}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.chiuso ? '×' : '⇅', x, y + 1); g.globalAlpha = 1;
+    }
     g.lineCap = 'round';
     for (const m of T.muri || []) segmenti(m).forEach(([a, b], i) => {
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ap = (T.aperture || []).filter(q => q.muro === m.id && q.seg === i);
@@ -95,6 +105,8 @@
       const d = T.pedine.find(q => q.id === SEL); if (d) { d.x = cx; d.y = cy; StanzaAtelier.muovi(SEL, cx + (T.ox || 0), cy + (T.oy || 0)); msg(`${d.nome} spostato.`); }
       SEL = null; disegna(); return;
     }
+    const pz = (T.passaggi || []).find(q => Math.hypot(px - q.x, py - q.y) < .6);
+    if (pz) { msg(`${pz.nome} verso ${pz.verso || 'un’altra mappa'}${pz.chiuso ? ' · chiuso' : ''}${pz.nascosto ? ' · nascosto ai giocatori' : ''}. Si apre e si chiude dall’Atelier o con una tappa.`); return; }
     const k = +T.caselle[cy * T.w + cx] || 0; msg(['Terreno libero.', 'Acqua: terreno difficile.', 'Terreno difficile.', 'Roccia: non si passa.', 'Pavimento.', '', '', '', '', 'Fuori dalla mappa.'][k] || '');
   }
   function gesti(box) {
@@ -121,8 +133,9 @@
   window.TavolaAtelier = {
     aggiorna(d) {
       const prima = M; M = d;
+      const sopra = x => JSON.stringify([x && x.origine, x && x.mappe, x && x.arrivo]);
       if (typeof tab === 'undefined' || tab !== 'combat') return;
-      if (!prima || !document.getElementById('tatl')) { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; const y = scrollY; r(); scrollTo(0, y); }
+      if (!prima || !document.getElementById('tatl') || sopra(prima) !== sopra(d)) { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; const y = scrollY; r(); scrollTo(0, y); }
       else disegna();
     },
   };
