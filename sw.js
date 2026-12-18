@@ -1,9 +1,14 @@
 // Service worker: rende l'app installabile e usabile offline.
-// Pagina e version.json: prima la rete (così gli aggiornamenti arrivano subito), poi la cache.
-// Immagini, font e librerie: prima la cache.
-const CACHE='grimorio-cache-v2';
+// Serve SEMPRE dalla sua cache: gli aggiornamenti li porta js/aggiorna.js, che scarica solo i file
+// cambiati da GitHub e li mette in questa stessa cache (tutto o niente). Così pagina e codice sono sempre
+// della stessa versione, anche nei minuti in cui GitHub Pages non si è ancora aggiornato.
+// Librerie e caratteri da altri siti (three.js, Google Fonts): prima la cache, come prima.
+const CACHE='grimorio-app';
+const FILE=['./','index.html','manifest.json','version.json','img/sfondo.jpg','img/logo.webp','img/logo-piccolo.webp','img/icon-192.png','img/icon-512.png',
+  'js/lib/peerjs.min.js','js/stanza.js','js/ridisegno.js','js/stanza-grimorio.js','js/aggiorna.js'];
+// Installazione: aggiunge solo i file che mancano (non sovrascrive quelli portati da un aggiornamento).
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.json','img/sfondo.jpg','img/logo.webp','img/logo-piccolo.webp','img/icon-192.png','img/icon-512.png'])));
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILE.map(f=>c.match(f).then(m=>m||c.add(new Request(f,{cache:'reload'})))))));
   self.skipWaiting();
 });
 self.addEventListener('activate',e=>{
@@ -13,11 +18,11 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET')return;
   const u=new URL(r.url);
-  // anche i file della stanza (js/): prima la rete, così le correzioni arrivano subito
-  const fresh=r.mode==='navigate'||u.pathname.endsWith('index.html')||u.pathname.endsWith('version.json')||(u.origin===location.origin&&u.pathname.includes('/js/'));
-  if(fresh){
-    e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
-  }else{
-    e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res})));
-  }
+  const mio=u.origin===location.origin;
+  if(!mio&&!/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host))return; // GitHub, PeerJS ecc.: rete normale
+  const nav=r.mode==='navigate';
+  e.respondWith(caches.match(nav?'./':r,{ignoreSearch:nav}).then(m=>m||fetch(r).then(res=>{
+    if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}
+    return res;
+  }).catch(()=>nav?caches.match('./'):Response.error())));
 });
