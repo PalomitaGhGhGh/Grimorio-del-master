@@ -13,7 +13,12 @@
   let stanza = null, timer = 0, msg = '';
   const ultimi = new Map(); // id telefono → ultimo tavolo mandato (JSON), per non rimandare cose uguali
   const norm = s => String(s || '').toLowerCase().trim();
-  const giocatori = () => stanza ? stanza.giocatori() : [];
+  // l'Atelier entra nella stanza come un ospite speciale (ruolo 'atelier'): non è un giocatore
+  const tutti = () => stanza ? stanza.giocatori() : [];
+  const giocatori = () => tutti().filter(g => g.ruolo !== 'atelier');
+  const atelier = () => tutti().find(g => g.ruolo === 'atelier') || null;
+  const daAtelier = new Map(); // id telefono → ultima mappa calcolata dall'Atelier per quel giocatore
+  let MAPPA_ATL = null;         // la mappa intera dall'Atelier, per il master
   const pcDi = g => S.pcs.find(p => p.tel === g.id) || null;
   const invisibile = c => (c.c || []).some(x => (x.n || x) === 'Invisibile');
   // lo scontro per i telefoni lo accende il master (Inizia lo scontro, o Turno successivo) e lo spegne Fine scontro:
@@ -139,16 +144,31 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     const mio = mia ? { i: mia.i, ac: mia.ac, fx: mia.fx || [], conc: mia.conc || null, cq: mia.cq || null } : null;
     return { formato: 'tavolo', versione: 1, nome: 'Grimorio · round ' + (S.round || 1), round: S.round || 1, w: m.w, h: m.h, metri: 1.5, caselle, muri: [], aperture: [], ostacoli: [], pedine, tua: mia ? mia.id : null, mio, turno, combattimento: inCombattimento() };
   }
+  // la mappa dell'Atelier per un giocatore, con turno, scontro e il suo combattente dal Grimorio
+  function conScontro(t, g) {
+    const p = pcDi(g), mia = p && S.cs.find(c => c.pid === p.id), cur = S.cs[S.turn], sc = inCombattimento();
+    const turno = sc && cur ? (mia && cur === mia ? t.tua : 'altro') : null;
+    const mio = mia ? { i: mia.i, ac: mia.ac, fx: mia.fx || [], conc: mia.conc || null, cq: mia.cq || null } : null;
+    return Object.assign({}, t, { nome: 'Atelier · ' + (t.nome || 'mappa') + (sc ? ' · round ' + (S.round || 1) : ''), round: S.round || 1, combattimento: sc, turno, mio });
+  }
+  function mandaAtelier(tipo, dati) { const a = atelier(); if (a && stanza) stanza.invia(a.id, tipo, dati); }
+  function giocatoriAdAtelier() { mandaAtelier('giocatori', { lista: giocatori().map(g => { const p = pcDi(g); return { id: g.id, nome: g.nome, pg: p ? p.n : (g.pg || g.nome) }; }) }); }
   function manda(subito) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (!stanza) return;
-      giocatori().forEach(g => { const t = tavoloPer(g); if (!t) return; const j = JSON.stringify(t); if (ultimi.get(g.id) === j) return; ultimi.set(g.id, j); stanza.invia(g.id, 'tavolo', t); });
+      const atl = !!atelier();
+      giocatori().forEach(g => { const t = atl ? (daAtelier.has(g.id) ? conScontro(daAtelier.get(g.id), g) : null) : tavoloPer(g); if (!t) return; const j = JSON.stringify(t); if (ultimi.get(g.id) === j) return; ultimi.set(g.id, j); stanza.invia(g.id, 'tavolo', t); });
     }, subito ? 0 : 150);
   }
 
   // ---------- Mossa dal telefono ----------
   function muovi(g, d) {
+    if (atelier()) {
+      const p = pcDi(g), c = p && S.cs.find(x => x.pid === p.id);
+      if (inCombattimento() && S.cs[S.turn] !== c) { ultimi.delete(g.id); manda(true); return; } // non è il suo turno
+      mandaAtelier('da', { g: { id: g.id, nome: g.nome, pg: p ? p.n : g.pg }, tipo: 'muovi', dati: d }); return;
+    }
     const p = pcDi(g), c = p && S.cs.find(x => x.pid === p.id && x.id === d.id), m = S.map;
     const ok = c && m && Number.isInteger(+d.x) && Number.isInteger(+d.y) && d.x >= 0 && d.y >= 0 && d.x < m.w && d.y < m.h
       && !(m.ob || []).includes(d.x + ',' + d.y) && !S.cs.some(o => o !== c && o.x === +d.x && o.y === +d.y)
@@ -192,10 +212,23 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     stanza = Stanza.apri(codice, {
       stato: () => aggiornaScheda(),
       codiceOccupato: c => { localStorage.setItem(CHIAVE, c); r(); },
-      entra: g => { msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); manda(true); },
-      esce: g => { msg = (g.pg || g.nome || 'Un giocatore') + ' è uscito dalla stanza.'; ultimi.delete(g.id); aggiornaScheda(); },
+      entra: g => {
+        if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; giocatoriAdAtelier(); mandaAtelier('chiedi', {}); ridisegna(); return; }
+        msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); giocatoriAdAtelier(); manda(true);
+      },
+      esce: g => {
+        if (g.ruolo === 'atelier') { msg = 'L’Atelier si è scollegato: torna la mappa del Grimorio.'; MAPPA_ATL = null; daAtelier.clear(); ultimi.clear(); ridisegna(); manda(true); return; }
+        msg = (g.pg || g.nome || 'Un giocatore') + ' è uscito dalla stanza.'; ultimi.delete(g.id); daAtelier.delete(g.id); aggiornaScheda(); giocatoriAdAtelier();
+      },
       messaggio: (mm, g) => {
-        if (mm.tipo === 'scheda') riceviScheda(g, mm.dati);
+        if (g.ruolo === 'atelier') {
+          const d = mm.dati || {};
+          if (mm.tipo === 'per' && d.a && d.tipo === 'tavolo' && d.dati) { daAtelier.set(d.a, d.dati); manda(); }
+          else if (mm.tipo === 'per' && d.a) stanza.invia(d.a, d.tipo, d.dati);
+          else if (mm.tipo === 'completo' && d.formato === 'tavolo') { MAPPA_ATL = d; if (window.TavolaAtelier) TavolaAtelier.aggiorna(d); }
+          return;
+        }
+        if (mm.tipo === 'scheda') { const prima = pcDi(g); riceviScheda(g, mm.dati); if (!prima && pcDi(g)) giocatoriAdAtelier(); }
         else if (mm.tipo === 'muovi' && mm.dati) muovi(g, mm.dati);
         else if (mm.tipo === 'azione' && mm.dati) azione(g, mm.dati);
       }
@@ -204,7 +237,9 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
   }
   function chiudi() { if (stanza) stanza.chiudi(); stanza = null; ultimi.clear(); localStorage.removeItem(CHIAVE); msg = ''; r(); }
   // aprendo la stanza a mano si parte fuori combattimento (riaprendola dopo un ricaricamento no: lo scontro continua)
-  window.stanzaApri = () => { S.scontro = false; save(); apri(); }; window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
+  window.stanzaApri = () => { S.scontro = false; save(); apri(); };
+  // per la mappa dell'Atelier nel Grimorio (js/tavola-atelier.js): il master muove pedine e apre o chiude porte
+  window.StanzaAtelier = { mappa: () => MAPPA_ATL, collegato: () => !!atelier(), muovi: (id, x, y) => mandaAtelier('muovi-master', { id, x, y }), porta: (id, aperta) => mandaAtelier('porta', { id, aperta }) }; window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
 
   // ---------- Scheda "Stanza dei giocatori" ----------
   const STATI = { apertura: 'apertura…', aperta: 'aperta', rete: 'rete assente, riprovo…', chiusa: 'chiusa' };
@@ -212,7 +247,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     if (!stanza) return `<section class="card stz"><div class="stzt"><h2>Stanza dei giocatori</h2><button class="pri" onclick="stanzaApri()">Apri la stanza</button></div><div class="sub">I giocatori entrano dalla Pergamena con un codice: la loro scheda arriva nel Party e vedono la mappa sul telefono.</div></section>`;
     const G = giocatori();
     return `<section class="card stz"><div class="stzt"><h2>Stanza <b class="stzc">${esc(stanza.codice)}</b></h2><button onclick="stanzaChiudi()">Chiudi</button></div>
-<div class="sub">${esc(STATI[stanza.stato] || stanza.stato)} · ${G.length ? G.length + (G.length === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore: scrivete il codice nella Pergamena, scheda Tavolo'}</div>
+<div class="sub">${esc(STATI[stanza.stato] || stanza.stato)}${atelier() ? ' · <b>Atelier collegato</b>' : ' · l’Atelier entra con lo stesso codice (In gioco → Entra nel Grimorio)'} · ${G.length ? G.length + (G.length === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore: scrivete il codice nella Pergamena, scheda Tavolo'}</div>
 ${G.length ? `<div class="stzg">${G.map(g => { const p = pcDi(g); return `<span class="chip ${vecchia(g.versione) ? 'stzv' : ''}">${esc(p ? p.n : (g.pg || g.nome || 'Giocatore'))}${p ? ' · nel party' : ' · scheda in arrivo'}${vecchia(g.versione) ? ' · ⚠ Pergamena ' + esc(g.versione || 'vecchia') : ''}</span>`; }).join('')}</div>
 ${G.some(g => vecchia(g.versione)) ? `<div class="sub stzm">⚠ Chi ha la Pergamena più vecchia della ${PERG_MIN} non riceve danni, cure e condizioni: aggiorni l’app (Impostazioni → versione, oppure scarichi l’APK nuovo).</div>` : ''}
 <div class="row"><button onclick="stanzaAvvia()">Avvia la partita</button>${inCombattimento() ? '<button class="dmg" onclick="endFight()">Termina lo scontro</button>' : '<button class="pri" onclick="stanzaInizia()">Inizia lo scontro</button>'}</div>
