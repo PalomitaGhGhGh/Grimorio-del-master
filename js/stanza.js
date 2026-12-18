@@ -57,7 +57,9 @@
       peer.on('disconnected', () => { if (!chiusa) riprova(); });
     }
     function riprova() {
-      if (chiusa) return; stato('rete');
+      // il server di PeerJS serve solo a presentarsi: se cade, i giocatori già dentro restano collegati.
+      // Si riaggancia in silenzio, senza cambiare lo stato (niente lampeggi nelle app).
+      if (chiusa) return; if (!conn.size) stato('rete');
       setTimeout(() => { if (chiusa) return; try { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); else if (!peer || peer.destroyed) avvia(); } catch (e) { avvia(); } }, Math.min(15000, 2000 * ++tentativi));
     }
     avvia();
@@ -77,20 +79,26 @@
       if (!peer || peer.destroyed) {
         peer = new Peer(opzioniPeer());
         peer.on('open', collega);
-        peer.on('error', e => { f.errore && f.errore(e); if (e.type === 'peer-unavailable') stato('assente'); riprova(); });
-        peer.on('disconnected', () => riprova());
-      } else if (peer.disconnected) peer.reconnect(); else collega();
+        peer.on('error', e => {
+          f.errore && f.errore(e);
+          if (e.type === 'peer-unavailable') { stato('assente'); riprova(); return; }
+          if (!(c && c.open)) riprova(); // col canale aperto, un errore del server di presentazione non conta
+        });
+        peer.on('disconnected', () => { if (!(c && c.open)) riprova(); else setTimeout(() => { try { if (!chiusa && peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (x) {} }, 3000); });
+      } else if (peer.disconnected) { try { peer.reconnect(); } catch (x) { peer.destroy(); avvia(); return; } if (!(c && c.open)) collega(); } else collega();
     }
     function collega() {
-      if (chiusa) return;
-      c = peer.connect(PREFISSO + codice, { reliable: true });
-      c.on('open', () => { tentativi = 0; c.send(busta(++n, 'ciao', ciao())); });
-      c.on('data', m => {
-        if (!m || m.v !== 1) return;
-        if (m.tipo === 'benvenuto') { stato('dentro'); return; }
+      if (chiusa || (c && c.open)) return; // già dentro: niente seconda connessione (prima faceva un giro di riconnessioni)
+      try { c && c.close(); } catch (x) {}
+      const cc = c = peer.connect(PREFISSO + codice, { reliable: true });
+      cc.on('open', () => { if (c !== cc) return; tentativi = 0; cc.send(busta(++n, 'ciao', ciao())); });
+      cc.on('data', m => {
+        if (c !== cc || !m || m.v !== 1) return;
+        if (m.tipo === 'benvenuto') { if (st.stato !== 'dentro') stato('dentro'); return; }
         f.messaggio && f.messaggio(m, st);
       });
-      c.on('close', () => { if (!chiusa) { stato('rete'); riprova(); } });
+      // solo la connessione attuale conta: la chiusura di una vecchia non fa ripartire niente
+      cc.on('close', () => { if (c !== cc || chiusa) return; c = null; stato('rete'); riprova(); });
     }
     function riprova() { if (chiusa) return; clearTimeout(timer); timer = setTimeout(avvia, Math.min(15000, 2000 * ++tentativi)); }
     avvia();
