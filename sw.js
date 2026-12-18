@@ -1,7 +1,7 @@
 // Service worker: rende l'app installabile e usabile offline.
 // Pagina e version.json: prima la rete (così gli aggiornamenti arrivano subito), poi la cache.
 // Immagini, font e librerie: prima la cache.
-const CACHE='grimorio-cache-v1';
+const CACHE='grimorio-cache-v2';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.json','img/sfondo.jpg','img/logo.webp','img/logo-piccolo.webp','img/icon-192.png','img/icon-512.png'])));
   self.skipWaiting();
