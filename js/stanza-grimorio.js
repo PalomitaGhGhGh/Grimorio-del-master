@@ -253,7 +253,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
       stato: () => aggiornaScheda(),
       codiceOccupato: c => { localStorage.setItem(CHIAVE, c); r(); },
       entra: g => {
-        if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; ultimoStato = ''; giocatoriAdAtelier(); mandaAtelier('chiedi', {}); ridisegna(); return; }
+        if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; ultimoStato = ''; giocatoriAdAtelier(); if (S.partita && S.partita.id) mandaAtelier('partita-salva', { id: S.partita.id, nome: S.partita.nome }); mandaAtelier('chiedi', {}); ridisegna(); return; }
         msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); giocatoriAdAtelier(); manda(true);
       },
       esce: g => {
@@ -279,7 +279,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
   // aprendo la stanza a mano si parte fuori combattimento (riaprendola dopo un ricaricamento no: lo scontro continua)
   window.stanzaApri = () => { S.scontro = false; save(); apri(); };
   // per la mappa dell'Atelier nel Grimorio (js/tavola-atelier.js): il master muove pedine e apre o chiude porte
-  window.StanzaAtelier = { mappa: () => MAPPA_ATL, collegato: () => !!atelier(), portaCreature,
+  window.StanzaAtelier = { mappa: () => MAPPA_ATL, collegato: () => !!atelier(), portaCreature, manda: (t, d) => mandaAtelier(t, d),
     combattente: id => S.cs.find(c => c.atl === id) || null,
     turno: () => { const c = S.cs[S.turn]; return inCombattimento() && c ? c.atl || null : null; }, muovi: (id, x, y) => mandaAtelier('muovi-master', { id, x, y }), porta: (id, aperta) => mandaAtelier('porta', { id, aperta }) }; window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
 
