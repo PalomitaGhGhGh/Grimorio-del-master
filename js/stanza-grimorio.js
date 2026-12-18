@@ -22,13 +22,53 @@
   function riceviScheda(g, dati) {
     if (!dati || !dati.n) return;
     let p = pcDi(g) || S.pcs.find(x => !x.demo && !x.tel && norm(x.n) === norm(dati.n));
+    const prima = p ? JSON.stringify(p) : '';
     const copia = JSON.parse(JSON.stringify(dati)); delete copia.id; delete copia.demo; delete copia.formato; delete copia.versione; delete copia.aggiornato;
     if (p) Object.assign(p, copia, { tel: g.id });
     else { p = Object.assign({ id: uid() }, copia, { tel: g.id }); if (!Array.isArray(p.ab)) p.ab = []; S.pcs.push(p); msg = p.n + ' è entrato nel party.'; }
     p.ab = (p.ab || []).map(a => a.id ? a : Object.assign({ id: uid() }, a));
     // se è già in combattimento, nome, PF massimi e CA seguono la scheda
     S.cs.filter(c => c.pid === p.id).forEach(c => { c.n = p.n; c.ac = +p.ac || c.ac; });
-    save(); r();
+    if (JSON.stringify(p) === prima) return; // la stessa scheda di prima: niente da fare
+    save(); ridisegna();
+  }
+  // ridisegna il Grimorio solo se il master non sta scrivendo; altrimenti aggiorna solo la scheda della stanza
+  function scrivendo() { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function ridisegna() { if (scrivendo()) { aggiornaScheda(); document.activeElement.addEventListener('blur', () => setTimeout(ridisegna, 300), { once: true }); return; } const y = scrollY; r(); scrollTo(0, y); }
+  function aggiornaScheda() { document.querySelectorAll('.stz').forEach(e => { e.outerHTML = vStanza(); }); }
+
+  // ---------- Il master AGGIUNGE soltanto (oggetti e note); la scheda resta del giocatore ----------
+  function dai(id, tipo) {
+    const p = S.pcs.find(x => x.id === id), e = $((tipo === 'oggetto' ? 'stz-o-' : 'stz-n-') + id); if (!p || !e) return;
+    const testo = e.value.trim(); if (!testo) { e.focus(); return; }
+    const m = { id: uid(), tipo, testo };
+    if (giocatori().some(g => g.id === p.tel)) { stanza.invia(p.tel, 'aggiunta', m); msg = (tipo === 'oggetto' ? 'Oggetto dato a ' : 'Nota mandata a ') + p.n + '.'; }
+    else { (p.coda = p.coda || []).push(m); msg = p.n + ' non è nella stanza: lo riceverà appena rientra.'; }
+    e.value = ''; save(); const y = scrollY; r(); scrollTo(0, y);
+  }
+  function svuotaCoda(g) { const p = pcDi(g); if (!p || !p.coda || !p.coda.length) return; p.coda.forEach(m => stanza.invia(g.id, 'aggiunta', m)); p.coda = []; save(); }
+  function togli(id) {
+    const p = S.pcs.find(x => x.id === id); if (!p || !confirm('Togliere ' + p.n + ' dal party? Sul telefono la scheda resta.')) return;
+    S.pcs = S.pcs.filter(x => x !== p); S.cs = S.cs.filter(c => c.pid !== id); save(); r();
+  }
+  window.stanzaDai = dai; window.stanzaTogli = togli;
+  function riquadroAggiunte(p) {
+    const n = (p.coda || []).length;
+    return `<div class="stzadd"><div class="sub">Scheda dal telefono di chi gioca ${esc(p.n)}: la vedi ma non la modifichi. Puoi solo aggiungere.</div>
+<div class="row"><input id="stz-o-${p.id}" placeholder="Oggetto, es. Pozione di cura"><button onclick="stanzaDai('${p.id}','oggetto')">Dai l’oggetto</button></div>
+<div class="row"><input id="stz-n-${p.id}" placeholder="Nota per il giocatore"><button onclick="stanzaDai('${p.id}','nota')">Manda la nota</button></div>
+${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.</div>` : ''}<div class="row"><button onclick="stanzaTogli('${p.id}')">Togli dal party</button></div></div>`;
+  }
+  // dopo ogni ridisegno del Party: le schede che vengono da un telefono diventano di sola lettura
+  function blocca() {
+    if (tab !== 'pcs') return;
+    const art = [...document.querySelectorAll('#main article.card.pc')];
+    S.pcs.forEach((p, i) => {
+      const a = art[i]; if (!p.tel || !a) return; const d = a.querySelector('details'); if (!d) return;
+      a.classList.add('stz-pg');
+      d.querySelectorAll('input,textarea,select,button').forEach(x => { x.disabled = true; x.tabIndex = -1; });
+      const s = d.querySelector('summary'); if (s) s.insertAdjacentHTML('afterend', riquadroAggiunte(p));
+    });
   }
 
   // ---------- Avvio della partita ----------
@@ -64,7 +104,7 @@
     const ok = c && m && Number.isInteger(+d.x) && Number.isInteger(+d.y) && d.x >= 0 && d.y >= 0 && d.x < m.w && d.y < m.h
       && !(m.ob || []).includes(d.x + ',' + d.y) && !S.cs.some(o => o !== c && o.x === +d.x && o.y === +d.y)
       && !(inCombattimento() && S.cs[S.turn] !== c); // in combattimento si muove solo nel suo turno
-    if (ok) { c.x = +d.x; c.y = +d.y; save(); r(); }
+    if (ok) { c.x = +d.x; c.y = +d.y; save(); ridisegna(); }
     else { ultimi.delete(g.id); manda(true); } // rifiuto: il telefono torna alla posizione vera
   }
 
@@ -72,10 +112,10 @@
   function apri(codice) {
     if (stanza) return;
     stanza = Stanza.apri(codice, {
-      stato: () => r(),
+      stato: () => aggiornaScheda(),
       codiceOccupato: c => { localStorage.setItem(CHIAVE, c); r(); },
-      entra: g => { msg = (g.pg || g.nome || 'Un giocatore') + ' è entrato nella stanza.'; ultimi.delete(g.id); r(); manda(true); },
-      esce: g => { msg = (g.pg || g.nome || 'Un giocatore') + ' è uscito dalla stanza.'; ultimi.delete(g.id); r(); },
+      entra: g => { msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); manda(true); },
+      esce: g => { msg = (g.pg || g.nome || 'Un giocatore') + ' è uscito dalla stanza.'; ultimi.delete(g.id); aggiornaScheda(); },
       messaggio: (mm, g) => {
         if (mm.tipo === 'scheda') riceviScheda(g, mm.dati);
         else if (mm.tipo === 'muovi' && mm.dati) muovi(g, mm.dati);
@@ -98,14 +138,14 @@ ${G.length ? `<div class="stzg">${G.map(g => { const p = pcDi(g); return `<span 
 ${msg ? `<div class="sub stzm">${esc(msg)}</div>` : ''}</section>`;
   }
   const st = document.createElement('style');
-  st.textContent = '.stz .stzt{display:flex;align-items:center;justify-content:space-between;gap:8px}.stz .stzt h2{margin:0}.stzc{letter-spacing:.18em;color:var(--gold)}.stzg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stzm{margin-top:6px;font-style:italic}';
+  st.textContent = '.stz .stzt{display:flex;align-items:center;justify-content:space-between;gap:8px}.stz .stzt h2{margin:0}.stzc{letter-spacing:.18em;color:var(--gold)}.stzg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stzm{margin-top:6px;font-style:italic}.stzadd{border:1px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:8px}.stzadd .row input{flex:1;min-width:0}.stz-pg details>:not(summary):not(.stzadd){pointer-events:none;opacity:.8}';
   document.head.appendChild(st);
 
   // aggancio al Grimorio: scheda in cima a Party e Combattimento, e tavolo rimandato dopo ogni ridisegno
   const vP = vPcs, vC = vCombat, r0 = r;
   vPcs = function () { return vStanza() + vP.apply(this, arguments); };
   vCombat = function () { return (stanza ? vStanza() : '') + vC.apply(this, arguments); };
-  r = function () { const x = r0.apply(this, arguments); if (stanza) manda(); return x; };
+  r = function () { const x = r0.apply(this, arguments); blocca(); if (stanza) manda(); return x; };
 
   // se la stanza era aperta (app ricaricata), si riapre con lo stesso codice: i telefoni rientrano da soli
   const vecchio = localStorage.getItem(CHIAVE); if (vecchio) apri(vecchio);
