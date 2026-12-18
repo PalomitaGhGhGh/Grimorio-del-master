@@ -151,13 +151,53 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     const mio = mia ? { i: mia.i, ac: mia.ac, fx: mia.fx || [], conc: mia.conc || null, cq: mia.cq || null } : null;
     return Object.assign({}, t, { nome: 'Atelier · ' + (t.nome || 'mappa') + (sc ? ' · round ' + (S.round || 1) : ''), round: S.round || 1, combattimento: sc, turno, mio });
   }
+  // ---------- Combattenti del Grimorio ↔ pedine dell'Atelier ----------
+  // ogni combattente ricorda la sua pedina (c.atl): gli eroi per nome del personaggio, le creature per nome
+  // ("Goblin 2" va bene con una pedina "Goblin" ancora libera). Le creature dell'Atelier che non sono ancora
+  // nello scontro entrano con un tocco (portaCreature): statistiche dal bestiario se il nome c'è.
+  const senzaNumero = s => norm(s).replace(/\s+\d+$/, '');
+  function lega() {
+    const M = MAPPA_ATL; if (!M) return false;
+    const ped = M.pedine || [], usate = new Set(), prima = JSON.stringify(S.cs.map(c => c.atl || ''));
+    S.cs.forEach(c => { if (c.atl && ped.some(d => d.id === c.atl)) usate.add(c.atl); else delete c.atl; });
+    S.cs.forEach(c => {
+      if (c.atl) return;
+      const p = c.pid && S.pcs.find(q => q.id === c.pid), nome = p ? p.n : c.n;
+      const d = ped.find(d => !usate.has(d.id) && (d.tipo === 'giocatore') === (c.k === 'pc') && norm(d.nome) === norm(nome))
+        || (c.k !== 'pc' && ped.find(d => !usate.has(d.id) && d.tipo !== 'giocatore' && senzaNumero(d.nome) === senzaNumero(nome)));
+      if (d) { c.atl = d.id; usate.add(d.id); }
+    });
+    return JSON.stringify(S.cs.map(c => c.atl || '')) !== prima;
+  }
+  function trovaMostro(nome) {
+    const n = senzaNumero(nome);
+    return (S.lib || []).find(m => norm(m.n) === n) || (typeof MON !== 'undefined' ? MON.find(m => norm(m.n) === n) : null);
+  }
+  function portaCreature() {
+    const M = MAPPA_ATL; if (!M) return 0; lega();
+    const usate = new Set(S.cs.map(c => c.atl).filter(Boolean)); let n = 0;
+    (M.pedine || []).filter(d => d.tipo !== 'giocatore' && !usate.has(d.id)).forEach(d => {
+      const m = trovaMostro(d.nome), mon = m && typeof nmz === 'function' && typeof clone === 'function' ? nmz(clone(m)) : null;
+      if (mon) { delete mon.id; delete mon.key; if (mon.su) mon.su = mon.su.map(() => 0); (mon.ab || []).forEach(a => a.u = 0); }
+      addRaw(Object.assign({ n: d.nome || 'Creatura', i: null, hp: +(m && m.hp) || 10, ac: +(m && m.ac) || 10, k: 'mn', atl: d.id }, m && m.note ? { note: m.note } : {}, mon ? { mon } : {}));
+      n++;
+    });
+    msg = n ? `${n} ${n === 1 ? 'creatura dell’Atelier entrata' : 'creature dell’Atelier entrate'} nello scontro: tira l’iniziativa.` : 'Tutte le creature dell’Atelier sono già nello scontro.';
+    save(); r(); return n;
+  }
+  let ultimoStato = '';
+  function statoAdAtelier() {
+    if (!atelier()) return;
+    const cur = S.cs[S.turn], d = { combattimento: inCombattimento(), turno: inCombattimento() && cur ? cur.atl || null : null, ko: S.cs.filter(c => c.atl && c.k !== 'pc' && c.hp <= 0).map(c => c.atl) };
+    const j = JSON.stringify(d); if (j === ultimoStato) return; ultimoStato = j; mandaAtelier('scontro-stato', d);
+  }
   function mandaAtelier(tipo, dati) { const a = atelier(); if (a && stanza) stanza.invia(a.id, tipo, dati); }
   function giocatoriAdAtelier() { mandaAtelier('giocatori', { lista: giocatori().map(g => { const p = pcDi(g); return { id: g.id, nome: g.nome, pg: p ? p.n : (g.pg || g.nome) }; }) }); }
   function manda(subito) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (!stanza) return;
-      const atl = !!atelier();
+      const atl = !!atelier(); if (atl) { if (lega()) save(); statoAdAtelier(); }
       giocatori().forEach(g => { const t = atl ? (daAtelier.has(g.id) ? conScontro(daAtelier.get(g.id), g) : null) : tavoloPer(g); if (!t) return; const j = JSON.stringify(t); if (ultimi.get(g.id) === j) return; ultimi.set(g.id, j); stanza.invia(g.id, 'tavolo', t); });
     }, subito ? 0 : 150);
   }
@@ -213,7 +253,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
       stato: () => aggiornaScheda(),
       codiceOccupato: c => { localStorage.setItem(CHIAVE, c); r(); },
       entra: g => {
-        if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; giocatoriAdAtelier(); mandaAtelier('chiedi', {}); ridisegna(); return; }
+        if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; ultimoStato = ''; giocatoriAdAtelier(); mandaAtelier('chiedi', {}); ridisegna(); return; }
         msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); giocatoriAdAtelier(); manda(true);
       },
       esce: g => {
@@ -225,7 +265,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
           const d = mm.dati || {};
           if (mm.tipo === 'per' && d.a && d.tipo === 'tavolo' && d.dati) { daAtelier.set(d.a, d.dati); manda(); }
           else if (mm.tipo === 'per' && d.a) stanza.invia(d.a, d.tipo, d.dati);
-          else if (mm.tipo === 'completo' && d.formato === 'tavolo') { MAPPA_ATL = d; if (window.TavolaAtelier) TavolaAtelier.aggiorna(d); }
+          else if (mm.tipo === 'completo' && d.formato === 'tavolo') { MAPPA_ATL = d; if (lega()) save(); statoAdAtelier(); if (window.TavolaAtelier) TavolaAtelier.aggiorna(d); }
           return;
         }
         if (mm.tipo === 'scheda') { const prima = pcDi(g); riceviScheda(g, mm.dati); if (!prima && pcDi(g)) giocatoriAdAtelier(); }
@@ -239,7 +279,9 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
   // aprendo la stanza a mano si parte fuori combattimento (riaprendola dopo un ricaricamento no: lo scontro continua)
   window.stanzaApri = () => { S.scontro = false; save(); apri(); };
   // per la mappa dell'Atelier nel Grimorio (js/tavola-atelier.js): il master muove pedine e apre o chiude porte
-  window.StanzaAtelier = { mappa: () => MAPPA_ATL, collegato: () => !!atelier(), muovi: (id, x, y) => mandaAtelier('muovi-master', { id, x, y }), porta: (id, aperta) => mandaAtelier('porta', { id, aperta }) }; window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
+  window.StanzaAtelier = { mappa: () => MAPPA_ATL, collegato: () => !!atelier(), portaCreature,
+    combattente: id => S.cs.find(c => c.atl === id) || null,
+    turno: () => { const c = S.cs[S.turn]; return inCombattimento() && c ? c.atl || null : null; }, muovi: (id, x, y) => mandaAtelier('muovi-master', { id, x, y }), porta: (id, aperta) => mandaAtelier('porta', { id, aperta }) }; window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
 
   // ---------- Scheda "Stanza dei giocatori" ----------
   const STATI = { apertura: 'apertura…', aperta: 'aperta', rete: 'rete assente, riprovo…', chiusa: 'chiusa' };

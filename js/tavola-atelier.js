@@ -23,7 +23,8 @@
 <div class="tatl" id="tatl"><canvas id="tatlc"></canvas></div>
 <div class="dmsg i" id="tatlmsg">${esc(INFO || 'Tocca una pedina e poi una casella per spostarla. Tocca una porta per selezionarla, poi ogni tocco la apre o la chiude.')}</div>
 <div class="tatlleg"><span><i style="background:#2b6fb8"></i>Eroi</span><span><i style="background:#b23a2c"></i>Creature</span><span><i style="background:#8a4b1c"></i>Porta chiusa</span><span><i style="background:#5f9a3a"></i>Porta aperta</span><span><i style="background:#7d4fb0"></i>Passaggio segreto</span><span><i style="background:#9cc3d8"></i>Acqua</span></div>
-<div class="sub">${esc(m.nome || '')} · ${m.w}×${m.h} caselle · la mappa si cambia dall’Atelier (pedine, porte, luci, nebbia).</div></section>`;
+<div class="row" style="margin-top:6px"><button onclick="StanzaAtelier.portaCreature()">Porta nello scontro le creature dell’Atelier</button></div>
+<div class="sub">${esc(m.nome || '')} · ${m.w}×${m.h} caselle · la mappa si cambia dall’Atelier (pedine, porte, luci, nebbia). Gli eroi si legano da soli per nome.</div></section>`;
   }
   const v0 = vMap;
   vMap = function () { M = window.StanzaAtelier && StanzaAtelier.collegato() ? StanzaAtelier.mappa() : null; return M ? vMapAtelier() : v0.apply(this, arguments); };
@@ -63,7 +64,9 @@
     });
     for (const d of T.pedine || []) {
       const t = d.taglia || 1, cx = (d.x + t / 2) * C, cy = (d.y + t / 2) * C, R = t * C * .42, col = d.tipo === 'giocatore' ? '#2b6fb8' : d.tipo === 'png' ? '#c9a227' : '#b23a2c';
-      g.globalAlpha = d.nascosta ? .45 : 1;
+      const cb = StanzaAtelier.combattente(d.id), morto = cb && cb.k !== 'pc' && cb.hp <= 0;
+      g.globalAlpha = d.nascosta || morto ? .45 : 1;
+      if (StanzaAtelier.turno() === d.id) { g.fillStyle = 'rgba(217,169,68,.35)'; g.fillRect(d.x * C, d.y * C, t * C, t * C); g.strokeStyle = '#d9a944'; g.lineWidth = 3; g.strokeRect(d.x * C + 1.5, d.y * C + 1.5, t * C - 3, t * C - 3); }
       g.fillStyle = '#fbf3de'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = Math.max(2, C * .1); g.stroke();
       if (SEL === d.id) { g.setLineDash([4, 3]); g.strokeStyle = '#d9a944'; g.lineWidth = 2; g.strokeRect(d.x * C + 2, d.y * C + 2, t * C - 4, t * C - 4); g.setLineDash([]); }
       g.fillStyle = '#2a2320'; g.font = `700 ${Math.round(R * .9)}px Almendra, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -86,7 +89,7 @@
     }
     PORTA = null;
     const ped = [...(T.pedine || [])].reverse().find(d => px >= d.x && py >= d.y && px < d.x + (d.taglia || 1) && py < d.y + (d.taglia || 1));
-    if (ped) { SEL = SEL === ped.id ? null : ped.id; msg(SEL ? `${ped.nome}${ped.nascosta ? ' (nascosta ai giocatori)' : ''}: tocca la casella dove spostarla.` : 'Pedina lasciata.'); disegna(); return; }
+    if (ped) { const cb = StanzaAtelier.combattente(ped.id), pf = cb ? ` · ${cb.hp}/${cb.max} PF${cb.i != null ? ' · iniziativa ' + cb.i : ''}` : ' · non è nello scontro'; SEL = SEL === ped.id ? null : ped.id; msg(SEL ? `${ped.nome}${pf}${ped.nascosta ? ' (nascosta ai giocatori)' : ''}: tocca la casella dove spostarla.` : 'Pedina lasciata.'); disegna(); return; }
     if (SEL) {
       if (cx < 0 || cy < 0 || cx >= T.w || cy >= T.h) return;
       const d = T.pedine.find(q => q.id === SEL); if (d) { d.x = cx; d.y = cy; StanzaAtelier.muovi(SEL, cx + (T.ox || 0), cy + (T.oy || 0)); msg(`${d.nome} spostato.`); }
