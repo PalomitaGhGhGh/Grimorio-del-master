@@ -22,14 +22,17 @@
   function riceviScheda(g, dati) {
     if (!dati || !dati.n) return;
     let p = pcDi(g) || S.pcs.find(x => !x.demo && !x.tel && norm(x.n) === norm(dati.n));
-    const prima = p ? JSON.stringify(p) : '';
-    const copia = JSON.parse(JSON.stringify(dati)); delete copia.id; delete copia.demo; delete copia.formato; delete copia.versione; delete copia.aggiornato;
+    const prima = p ? JSON.stringify(p) + JSON.stringify(S.cs.filter(c => c.pid === p.id)) : '';
+    const copia = JSON.parse(JSON.stringify(dati)); delete copia.id; delete copia.demo; delete copia.formato; delete copia.versione; delete copia.aggiornato; delete copia._visto;
     if (p) Object.assign(p, copia, { tel: g.id });
     else { p = Object.assign({ id: uid() }, copia, { tel: g.id }); if (!Array.isArray(p.ab)) p.ab = []; S.pcs.push(p); msg = p.n + ' è entrato nel party.'; }
     p.ab = (p.ab || []).map(a => a.id ? a : Object.assign({ id: uid() }, a));
     // se è già in combattimento, nome, PF massimi e CA seguono la scheda
     S.cs.filter(c => c.pid === p.id).forEach(c => { c.n = p.n; c.ac = +p.ac || c.ac; });
-    if (JSON.stringify(p) === prima) return; // la stessa scheda di prima: niente da fare
+    // il telefono ha applicato l'ultimo danno/cura/condizione mandato: da ora PF e condizioni seguono la scheda
+    if (p.attesa && dati._visto === p.attesa) { delete p.attesa; delete p.attesaT; }
+    allinea();
+    if (JSON.stringify(p) + JSON.stringify(S.cs.filter(c => c.pid === p.id)) === prima) return; // niente di nuovo
     save(); ridisegna();
   }
   // ridisegna il Grimorio solo se il master non sta scrivendo; altrimenti aggiorna solo la scheda della stanza
@@ -46,7 +49,45 @@
     else { (p.coda = p.coda || []).push(m); msg = p.n + ' non è nella stanza: lo riceverà appena rientra.'; }
     e.value = ''; save(); const y = scrollY; r(); scrollTo(0, y);
   }
-  function svuotaCoda(g) { const p = pcDi(g); if (!p || !p.coda || !p.coda.length) return; p.coda.forEach(m => stanza.invia(g.id, 'aggiunta', m)); p.coda = []; save(); }
+  function svuotaCoda(g) { const p = pcDi(g); if (!p || !p.coda || !p.coda.length) return; p.coda.forEach(m => { const t = m._tipo || 'aggiunta', d = Object.assign({}, m); delete d._tipo; stanza.invia(g.id, t, d); }); p.coda = []; save(); }
+
+  // ---------- Scontro: PF e condizioni dei personaggi che giocano dal telefono ----------
+  // Il master segna danni, cure e condizioni nella scheda Scontro come sempre: arrivano al telefono,
+  // che li applica alla scheda del giocatore (PF temporanei compresi). La scheda del telefono resta la
+  // verità: quando torna, PF, PF massimi e condizioni del combattente la seguono (allinea).
+  function mandaScontro(p, d) {
+    const m = Object.assign({ id: uid() }, d);
+    p.attesa = m.id; p.attesaT = Date.now();
+    if (giocatori().some(g => g.id === p.tel)) stanza.invia(p.tel, 'scontro', m);
+    else (p.coda = p.coda || []).push(Object.assign({ _tipo: 'scontro' }, m));
+  }
+  function allinea() {
+    S.cs.forEach(c => {
+      const p = c.pid && S.pcs.find(q => q.id === c.pid);
+      if (!p || !p.tel || !p.stato || typeof p.stato.pf !== 'number') return;
+      // in attesa che il telefono confermi (al massimo 20 secondi, poi vince di nuovo la scheda)
+      if (p.attesa && Date.now() - (p.attesaT || 0) < 20000) return;
+      c.max = Math.max(1, +p.hp || c.max); c.hp = Math.max(0, Math.min(c.max, p.stato.pf));
+      if (Array.isArray(p.stato.cond)) c.c = p.stato.cond.slice();
+    });
+  }
+  const pgTel = c => { const p = c && c.pid && S.pcs.find(q => q.id === c.pid); return p && p.tel ? p : null; };
+  if (typeof hp === 'function') {
+    const hp0 = hp;
+    hp = function (id, segno) {
+      const c = S.cs.find(x => x.id === id), p = pgTel(c), e = $('a-' + id), v = Math.abs(+(e && e.value)) || 0;
+      if (p && v) mandaScontro(p, { pf: segno < 0 ? -v : v });
+      return hp0.apply(this, arguments);
+    };
+  }
+  if (typeof cond === 'function') {
+    const cond0 = cond;
+    cond = function (id, k) {
+      const c = S.cs.find(x => x.id === id), p = pgTel(c), aveva = c && c.c.includes(k);
+      if (p) mandaScontro(p, { cond: k, on: !aveva });
+      return cond0.apply(this, arguments);
+    };
+  }
   function togli(id) {
     const p = S.pcs.find(x => x.id === id); if (!p || !confirm('Togliere ' + p.n + ' dal party? Sul telefono la scheda resta.')) return;
     S.pcs = S.pcs.filter(x => x !== p); S.cs = S.cs.filter(c => c.pid !== id); save(); r();
@@ -75,6 +116,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
   function avviaPartita() {
     let n = 0;
     giocatori().forEach(g => { const p = pcDi(g); if (p && !S.cs.some(c => c.pid === p.id)) { addRaw({ pid: p.id, n: p.n, i: null, hp: +p.hp || 1, ac: +p.ac || 10, k: 'pc' }); n++; } });
+    allinea(); // PF attuali dalla scheda del telefono, non i massimi
     msg = n ? `Partita avviata: ${n} ${n === 1 ? 'personaggio aggiunto' : 'personaggi aggiunti'} al combattimento. Tira l’iniziativa.` : 'Partita avviata: i personaggi erano già nel combattimento.';
     if (!S.map) msg += ' Crea la mappa: i giocatori la vedranno sul telefono.';
     setTab('combat'); manda(true);
@@ -145,7 +187,7 @@ ${msg ? `<div class="sub stzm">${esc(msg)}</div>` : ''}</section>`;
   const vP = vPcs, vC = vCombat, r0 = r;
   vPcs = function () { return vStanza() + vP.apply(this, arguments); };
   vCombat = function () { return (stanza ? vStanza() : '') + vC.apply(this, arguments); };
-  r = function () { const x = r0.apply(this, arguments); blocca(); if (stanza) manda(); return x; };
+  r = function () { allinea(); const x = r0.apply(this, arguments); blocca(); if (stanza) manda(); return x; };
 
   // se la stanza era aperta (app ricaricata), si riapre con lo stesso codice: i telefoni rientrano da soli
   const vecchio = localStorage.getItem(CHIAVE); if (vecchio) apri(vecchio);
