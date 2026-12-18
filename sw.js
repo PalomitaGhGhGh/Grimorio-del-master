@@ -5,7 +5,7 @@
 // Librerie e caratteri da altri siti (three.js, Google Fonts): prima la cache, come prima.
 const CACHE='grimorio-app';
 const FILE=['./','index.html','manifest.json','version.json','img/sfondo.jpg','img/logo.webp','img/logo-piccolo.webp','img/icon-192.png','img/icon-512.png',
-  'js/lib/peerjs.min.js','js/stanza.js','js/ridisegno.js','js/stanza-grimorio.js','js/mappa-gesti.js','js/tavola-atelier.js','js/aggiorna.js'];
+  'js/lib/peerjs.min.js','js/stanza.js','js/ridisegno.js','js/stanza-grimorio.js','js/mappa-gesti.js','js/tavola-atelier.js','js/partite.js','js/aggiorna.js'];
 // Installazione: aggiunge solo i file che mancano (non sovrascrive quelli portati da un aggiornamento).
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILE.map(f=>c.match(f).then(m=>m||c.add(new Request(f,{cache:'reload'})))))));
