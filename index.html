@@ -223,6 +223,11 @@ header .subrow{display:flex;align-items:center;gap:4px;min-width:0;font-size:10.
 <header><div class="hbrand"><span class="logo" role="img" aria-label="Grimorio del Master"></span><div><h1>Grimorio del Master</h1><div class="sub subrow"><span class="st">Il tuo schermo del Dungeon Master</span><button class="ver" onclick="checkVersion()" aria-label="Versione dell’app: tocca per controllare gli aggiornamenti"></button></div></div></div><div class="row"><button onclick="setTab('home')" aria-label="Menu principale">🪧</button><button onclick="theme()" aria-label="Cambia tema">◐</button></div></header>
 <main id="main"></main>
 <style id="barra-ordinata">
+/* Legno liscio (FEDERICO 19/12): via le venature a righette diagonali da pannelli, tasti e barra */
+:root,body{--grain:linear-gradient(#0000,#0000)}
+.sign{background:linear-gradient(180deg,#cfa064,#a87a43)}
+nav button{background:linear-gradient(180deg,#6d4f33,#4a3422)}
+nav button.on{background:linear-gradient(180deg,#c29553,#8d6532)}
 /* Barra in basso (19/12): le frecce originali, ma tutti i tasti nello schermo: larghezza divisa in parti uguali,
    testo e icone che si adattano, niente tasto tagliato sugli schermi stretti */
 nav{display:flex;justify-content:center;gap:3px;padding:10px max(6px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
@@ -241,7 +246,7 @@ nav button span,nav button.on span{font-size:clamp(16px,4.8vw,20px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='grimorio-master-v1';
-const APP_VERSION='1.4.13';
+const APP_VERSION='1.4.14';
 const CONDS=['Accecato','Affascinato','Spaventato','Afferrato','Avvelenato','Prono','Stordito','Paralizzato','Invisibile','Concentrato'];
 let S={round:1,turn:0,th:'',cs:[],pcs:[],lib:[
 {id:'a1',n:'Goblin',hp:7,ac:15,note:'Attacco furtivo: si nasconde come azione bonus.'},
