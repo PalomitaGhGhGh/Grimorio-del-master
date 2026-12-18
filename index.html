@@ -232,7 +232,7 @@ header .subrow{display:flex;align-items:center;gap:4px;min-width:0;font-size:10.
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='grimorio-master-v1';
-const APP_VERSION='1.4.4';
+const APP_VERSION='1.4.5';
 const CONDS=['Accecato','Affascinato','Spaventato','Afferrato','Avvelenato','Prono','Stordito','Paralizzato','Invisibile','Concentrato'];
 let S={round:1,turn:0,th:'',cs:[],pcs:[],lib:[
 {id:'a1',n:'Goblin',hp:7,ac:15,note:'Attacco furtivo: si nasconde come azione bonus.'},
@@ -2673,13 +2673,15 @@ if(q==='i'){n=0;c.msg=`Immune (${t.toLowerCase()}): ${a} → 0 danni`}else if(q=
 c.mk=q}}
 c.hp=Math.max(0,Math.min(c.max,c.hp+s*n));if(s<0&&n>0&&c.conc){if(c.hp<=0)FXMSG=fxEnd(c);else c.cq={dc:Math.max(10,Math.floor(n/2)),n:c.conc.n}}save();r()}
 function cond(id,k){const c=S.cs.find(x=>x.id===id);c.msg='';c.mk='';if(c.mon&&!c.c.includes(k)){dfx(c.mon);if(c.mon.cim.includes(k)){c.msg=`Immune a ${k.toLowerCase()}: condizione non applicata`;c.mk='i';save();r();return}}c.c=c.c.includes(k)?c.c.filter(z=>z!==k):c.c.concat(k);if(c.c.includes(k)&&c.conc&&STOPC.includes(k))FXMSG=fxEnd(c);save();r()}
-function vCombat(){S.pcs.forEach(fix);
-const cards=S.cs.map((c,ix)=>{if(c.i==null)return'';const p=Math.max(0,Math.min(100,c.hp/c.max*100));const col=p>50?'var(--green)':p>25?'var(--gold)':'var(--red)';
+/* scheda di un combattente: la usa anche la Pergamena (stessa scheda sotto la mappa del giocatore) */
+function cardC(c,ix){if(c.i==null)return'';const p=Math.max(0,Math.min(100,c.hp/c.max*100));const col=p>50?'var(--green)':p>25?'var(--gold)':'var(--red)';
 return `<article class="card ${c.k} ${ix===S.turn?'act':''} ${c.hp<=0?'dead':''}">
 <div class="top"><input class="init" type="number" inputmode="numeric" value="${c.i}" title="Iniziativa (tocca per cambiare)" aria-label="Iniziativa di ${esc(c.n)}" onchange="setInit('${c.id}',this.value)"><div class="nm"><b>${esc(c.n)}</b><small>${c.k==='pc'?'Giocatore':'Mostro o PNG'}, CA ${c.ac}</small></div><button class="x" onclick="delC('${c.id}')" aria-label="Rimuovi ${esc(c.n)}">✕</button></div>
 <div class="bar"><i style="width:${p}%;background:${col}"></i></div>
 <div class="hpr"><b>${c.hp}</b><span>/ ${c.max} PF</span><input type="number" id="a-${c.id}" value="1" min="1" aria-label="Quantità"><button class="dmg" onclick="hp('${c.id}',-1)">Danno</button><button class="heal" onclick="hp('${c.id}',1)">Cura</button></div>${dtrow(c)}${atkBlock(c)}${fxBlock(c)}
-${mstat(c)}${pips(c)}${remind(c,ix===S.turn)}${mEditor(c)}<details><summary>${c.c.length?esc(c.c.join(', ')):'Condizioni'}</summary><div class="conds">${CONDS.concat(c.c.filter(k=>!CONDS.includes(k))).map(k=>`<button class="chip ${c.c.includes(k)?'on':''} ${c.mon&&(c.mon.cim||[]).includes(k)?'imm':''}" ${c.mon&&(c.mon.cim||[]).includes(k)?'title="Immune"':''} onclick="cond('${c.id}','${k}')">${k}</button>`).join('')}</div></details></article>`});if(S.map&&S.map.open&&S.turn<cards.length&&cards[S.turn])cards.unshift(cards.splice(S.turn,1)[0]);const cardsH=cards.join('');
+${mstat(c)}${pips(c)}${remind(c,ix===S.turn)}${mEditor(c)}<details><summary>${c.c.length?esc(c.c.join(', ')):'Condizioni'}</summary><div class="conds">${CONDS.concat(c.c.filter(k=>!CONDS.includes(k))).map(k=>`<button class="chip ${c.c.includes(k)?'on':''} ${c.mon&&(c.mon.cim||[]).includes(k)?'imm':''}" ${c.mon&&(c.mon.cim||[]).includes(k)?'title="Immune"':''} onclick="cond('${c.id}','${k}')">${k}</button>`).join('')}</div></details></article>`}
+function vCombat(){S.pcs.forEach(fix);
+const cards=S.cs.map((c,ix)=>cardC(c,ix));if(S.map&&S.map.open&&S.turn<cards.length&&cards[S.turn])cards.unshift(cards.splice(S.turn,1)[0]);const cardsH=cards.join('');
 return `<div class="bar2 stick"><div class="round">Round <span>${S.round}</span></div></div><button class="pri nxtfix" onclick="nxt()">Turno successivo ▶</button><div class="bar2"><button onclick="deployParty()">Schiera il party</button><button onclick="rest(0)">Riposo breve</button><button onclick="rest(1)">Riposo lungo</button><button onclick="endFight()" title="Rimuove i mostri e riparte dal round 1">Fine scontro</button></div>${rmsg()}${fxm()}
 ${vMap()}${castPanel()}${ipanel()}${cardsH||'<div class="empty">Nessun combattente. Schiera il party, aggiungi i giocatori qui sotto oppure schiera i mostri dalla Ricerca: poi inserisci i tiri di iniziativa.</div>'}
 <h2>Aggiungi combattente</h2>

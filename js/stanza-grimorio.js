@@ -16,7 +16,12 @@
   const giocatori = () => stanza ? stanza.giocatori() : [];
   const pcDi = g => S.pcs.find(p => p.tel === g.id) || null;
   const invisibile = c => (c.c || []).some(x => (x.n || x) === 'Invisibile');
-  const inCombattimento = () => S.cs.some(c => c.i != null);
+  // lo scontro per i telefoni lo accende il master (Inizia lo scontro, o Turno successivo) e lo spegne Fine scontro:
+  // non basta che qualcuno abbia l'iniziativa, se no la stanza partiva già in combattimento e non si chiudeva più
+  const inCombattimento = () => !!S.scontro && S.cs.some(c => c.i != null);
+  // versione minima della Pergamena che riceve danni, cure, condizioni e la scheda Scontro
+  const PERG_MIN = '0.2.3';
+  const vecchia = v => { const a = String(v || '0').split('.').map(Number), b = PERG_MIN.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 
   // ---------- Scheda dal telefono → Party ----------
   function riceviScheda(g, dati) {
@@ -117,7 +122,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     let n = 0;
     giocatori().forEach(g => { const p = pcDi(g); if (p && !S.cs.some(c => c.pid === p.id)) { addRaw({ pid: p.id, n: p.n, i: null, hp: +p.hp || 1, ac: +p.ac || 10, k: 'pc' }); n++; } });
     allinea(); // PF attuali dalla scheda del telefono, non i massimi
-    msg = n ? `Partita avviata: ${n} ${n === 1 ? 'personaggio aggiunto' : 'personaggi aggiunti'} al combattimento. Tira l’iniziativa.` : 'Partita avviata: i personaggi erano già nel combattimento.';
+    msg = (n ? `Partita avviata: ${n} ${n === 1 ? 'personaggio aggiunto' : 'personaggi aggiunti'}.` : 'Partita avviata: i personaggi erano già sulla scena.') + ' Fuori combattimento: per lo scontro tira l’iniziativa e tocca Inizia lo scontro.';
     if (!S.map) msg += ' Crea la mappa: i giocatori la vedranno sul telefono.';
     setTab('combat'); manda(true);
   }
@@ -130,7 +135,9 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     const pedine = S.cs.filter(c => c.x != null && (c === mia || !invisibile(c)))
       .map(c => ({ id: c.id, nome: c.n, tipo: c.k === 'pc' ? 'giocatore' : 'creatura', x: c.x, y: c.y, taglia: 1, ko: c.hp <= 0 ? 1 : 0 }));
     const turno = inCombattimento() && S.cs[S.turn] ? S.cs[S.turn].id : null;
-    return { formato: 'tavolo', versione: 1, nome: 'Grimorio · round ' + (S.round || 1), w: m.w, h: m.h, metri: 1.5, caselle, muri: [], aperture: [], ostacoli: [], pedine, tua: mia ? mia.id : null, turno, combattimento: inCombattimento() };
+    // il proprio combattente: iniziativa, effetti e concentrazione, per la scheda Scontro sul telefono
+    const mio = mia ? { i: mia.i, ac: mia.ac, fx: mia.fx || [], conc: mia.conc || null, cq: mia.cq || null } : null;
+    return { formato: 'tavolo', versione: 1, nome: 'Grimorio · round ' + (S.round || 1), round: S.round || 1, w: m.w, h: m.h, metri: 1.5, caselle, muri: [], aperture: [], ostacoli: [], pedine, tua: mia ? mia.id : null, mio, turno, combattimento: inCombattimento() };
   }
   function manda(subito) {
     clearTimeout(timer);
@@ -150,6 +157,35 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     else { ultimi.delete(g.id); manda(true); } // rifiuto: il telefono torna alla posizione vera
   }
 
+  // ---------- Azione di un giocatore su un'altra pedina (cura a un compagno, danno a una creatura) ----------
+  // passa dal Grimorio come se la segnasse il master: se il bersaglio gioca da un altro telefono, gli arriva da solo
+  function azione(g, d) {
+    const p = pcDi(g), c = d && S.cs.find(x => x.id === d.id), v = Math.abs(Math.floor(+d.pf || 0));
+    if (!p || !c || !v || v > 999) return;
+    const e = $('a-' + c.id), prima = e && e.value;
+    if (e) e.value = v; else { const t = document.createElement('input'); t.id = 'a-' + c.id; t.value = v; t.hidden = true; document.body.appendChild(t); setTimeout(() => t.remove(), 0); }
+    hp(c.id, d.pf < 0 ? -1 : 1);
+    const e2 = $('a-' + c.id); if (e2 && prima != null) e2.value = prima;
+    msg = `${p.n}: ${d.pf < 0 ? v + ' danni a ' : v + ' PF curati a '}${c.n}${d.nota ? ' (' + String(d.nota).slice(0, 60) + ')' : ''}.`;
+    aggiornaScheda();
+  }
+
+  // ---------- Inizio e fine dello scontro per i telefoni ----------
+  function inizia() { S.scontro = true; msg = 'Scontro iniziato: i giocatori vedono la loro scheda Scontro sotto la mappa.'; save(); r(); manda(true); }
+  if (typeof endFight === 'function') {
+    const ef0 = endFight;
+    endFight = function () {
+      // con la stanza aperta i personaggi restano sulla mappa: fuori combattimento si muovono liberi
+      const pos = stanza ? S.cs.filter(c => c.k === 'pc' && c.x != null).map(c => [c, c.x, c.y]) : [];
+      S.scontro = false; const x = ef0.apply(this, arguments);
+      if (pos.length) { pos.forEach(([c, X, Y]) => { c.x = X; c.y = Y; }); save(); r(); }
+      if (stanza) { msg = 'Scontro finito: movimento libero.'; manda(true); }
+      return x;
+    };
+  }
+  if (typeof nxt === 'function') { const n0 = nxt; nxt = function () { if (!S.scontro && S.cs.some(c => c.i != null)) S.scontro = true; return n0.apply(this, arguments); }; }
+  window.stanzaInizia = inizia;
+
   // ---------- Apri / chiudi ----------
   function apri(codice) {
     if (stanza) return;
@@ -161,12 +197,14 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
       messaggio: (mm, g) => {
         if (mm.tipo === 'scheda') riceviScheda(g, mm.dati);
         else if (mm.tipo === 'muovi' && mm.dati) muovi(g, mm.dati);
+        else if (mm.tipo === 'azione' && mm.dati) azione(g, mm.dati);
       }
     });
     localStorage.setItem(CHIAVE, stanza.codice); r();
   }
   function chiudi() { if (stanza) stanza.chiudi(); stanza = null; ultimi.clear(); localStorage.removeItem(CHIAVE); msg = ''; r(); }
-  window.stanzaApri = () => apri(); window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
+  // aprendo la stanza a mano si parte fuori combattimento (riaprendola dopo un ricaricamento no: lo scontro continua)
+  window.stanzaApri = () => { S.scontro = false; save(); apri(); }; window.stanzaChiudi = chiudi; window.stanzaAvvia = avviaPartita;
 
   // ---------- Scheda "Stanza dei giocatori" ----------
   const STATI = { apertura: 'apertura…', aperta: 'aperta', rete: 'rete assente, riprovo…', chiusa: 'chiusa' };
@@ -175,12 +213,14 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     const G = giocatori();
     return `<section class="card stz"><div class="stzt"><h2>Stanza <b class="stzc">${esc(stanza.codice)}</b></h2><button onclick="stanzaChiudi()">Chiudi</button></div>
 <div class="sub">${esc(STATI[stanza.stato] || stanza.stato)} · ${G.length ? G.length + (G.length === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore: scrivete il codice nella Pergamena, scheda Tavolo'}</div>
-${G.length ? `<div class="stzg">${G.map(g => { const p = pcDi(g); return `<span class="chip">${esc(p ? p.n : (g.pg || g.nome || 'Giocatore'))}${p ? ' · nel party' : ' · scheda in arrivo'}</span>`; }).join('')}</div>
-<div class="row"><button class="pri" onclick="stanzaAvvia()">Avvia la partita</button></div>` : ''}
+${G.length ? `<div class="stzg">${G.map(g => { const p = pcDi(g); return `<span class="chip ${vecchia(g.versione) ? 'stzv' : ''}">${esc(p ? p.n : (g.pg || g.nome || 'Giocatore'))}${p ? ' · nel party' : ' · scheda in arrivo'}${vecchia(g.versione) ? ' · ⚠ Pergamena ' + esc(g.versione || 'vecchia') : ''}</span>`; }).join('')}</div>
+${G.some(g => vecchia(g.versione)) ? `<div class="sub stzm">⚠ Chi ha la Pergamena più vecchia della ${PERG_MIN} non riceve danni, cure e condizioni: aggiorni l’app (Impostazioni → versione, oppure scarichi l’APK nuovo).</div>` : ''}
+<div class="row"><button onclick="stanzaAvvia()">Avvia la partita</button>${inCombattimento() ? '<button class="dmg" onclick="endFight()">Termina lo scontro</button>' : '<button class="pri" onclick="stanzaInizia()">Inizia lo scontro</button>'}</div>
+<div class="sub">${inCombattimento() ? 'In combattimento: i giocatori si muovono solo nel loro turno.' : 'Fuori combattimento: i giocatori si muovono liberi.'}</div>` : ''}
 ${msg ? `<div class="sub stzm">${esc(msg)}</div>` : ''}</section>`;
   }
   const st = document.createElement('style');
-  st.textContent = '.stz .stzt{display:flex;align-items:center;justify-content:space-between;gap:8px}.stz .stzt h2{margin:0}.stzc{letter-spacing:.18em;color:var(--gold)}.stzg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stzm{margin-top:6px;font-style:italic}.stzadd{border:1px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:8px}.stzadd .row input{flex:1;min-width:0}.stz-pg details>:not(summary):not(.stzadd){pointer-events:none;opacity:.8}';
+  st.textContent = '.stz .stzt{display:flex;align-items:center;justify-content:space-between;gap:8px}.stz .stzt h2{margin:0}.stzc{letter-spacing:.18em;color:var(--gold)}.stzg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stzm{margin-top:6px;font-style:italic}.stzv{border-color:var(--red);color:var(--red)}.stzadd{border:1px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:8px}.stzadd .row input{flex:1;min-width:0}.stz-pg details>:not(summary):not(.stzadd){pointer-events:none;opacity:.8}';
   document.head.appendChild(st);
 
   // aggancio al Grimorio: scheda in cima a Party e Combattimento, e tavolo rimandato dopo ogni ridisegno
