@@ -271,6 +271,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
         if (mm.tipo === 'scheda') { const prima = pcDi(g); riceviScheda(g, mm.dati); if (!prima && pcDi(g)) giocatoriAdAtelier(); }
         else if (mm.tipo === 'muovi' && mm.dati) muovi(g, mm.dati);
         else if (mm.tipo === 'azione' && mm.dati) azione(g, mm.dati);
+        else if (mm.tipo === 'passa-gruppo' && atelier()) { const p = pcDi(g); mandaAtelier('da', { g: { id: g.id, nome: g.nome, pg: p ? p.n : g.pg }, tipo: 'passa-gruppo' }); } // gruppo diviso a giro: decide l'Atelier
       }
     });
     localStorage.setItem(CHIAVE, stanza.codice); r();
