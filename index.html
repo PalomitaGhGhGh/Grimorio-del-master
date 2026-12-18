@@ -223,12 +223,13 @@ header .subrow{display:flex;align-items:center;gap:4px;min-width:0;font-size:10.
 <header><div class="hbrand"><span class="logo" role="img" aria-label="Grimorio del Master"></span><div><h1>Grimorio del Master</h1><div class="sub subrow"><span class="st">Il tuo schermo del Dungeon Master</span><button class="ver" onclick="checkVersion()" aria-label="Versione dell’app: tocca per controllare gli aggiornamenti"></button></div></div></div><div class="row"><button onclick="setTab('home')" aria-label="Menu principale">🪧</button><button onclick="theme()" aria-label="Cambia tema">◐</button></div></header>
 <main id="main"></main>
 <style id="barra-ordinata">
-/* Barra in basso ordinata (19/12): tasti tutti uguali, larghezza divisa in parti uguali, testo che si adatta allo schermo */
-nav{display:flex;justify-content:center;gap:6px;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-nav button,nav button:nth-child(even){flex:1 1 0;min-width:0;max-width:150px;min-height:56px;margin:0;padding:6px 2px 5px;clip-path:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(10.5px,3.1vw,14px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1.5px #2a1a0e,inset 0 1px 0 #ffffff30}
-nav button span,nav button.on span{font-size:clamp(17px,5vw,21px);line-height:1}
-nav button.on{box-shadow:inset 0 0 0 1.5px #f3d58a,0 0 12px #d9a94455}
-@media (max-width:340px){nav{gap:3px;padding-left:4px;padding-right:4px}nav button,nav button:nth-child(even){min-height:50px;border-radius:9px}}
+/* Barra in basso (19/12): le frecce originali, ma tutti i tasti nello schermo: larghezza divisa in parti uguali,
+   testo e icone che si adattano, niente tasto tagliato sugli schermi stretti */
+nav{display:flex;justify-content:center;gap:3px;padding:10px max(6px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav button{flex:1 1 0;min-width:0;max-width:170px;margin:0;padding:4px 10px 4px 4px;font-size:clamp(10.5px,3.1vw,14px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button:nth-child(even){padding:4px 4px 4px 10px}
+nav button span,nav button.on span{font-size:clamp(16px,4.8vw,20px)}
+@media (max-width:360px){nav{gap:1px;padding-left:3px;padding-right:3px}nav button{padding:4px 7px 4px 2px}nav button:nth-child(even){padding:4px 2px 4px 7px}}
 </style>
 <nav>
 <button data-t="combat" onclick="setTab('combat')"><span>⚔</span>Scontro</button>
@@ -240,7 +241,7 @@ nav button.on{box-shadow:inset 0 0 0 1.5px #f3d58a,0 0 12px #d9a94455}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const KEY='grimorio-master-v1';
-const APP_VERSION='1.4.12';
+const APP_VERSION='1.4.13';
 const CONDS=['Accecato','Affascinato','Spaventato','Afferrato','Avvelenato','Prono','Stordito','Paralizzato','Invisibile','Concentrato'];
 let S={round:1,turn:0,th:'',cs:[],pcs:[],lib:[
 {id:'a1',n:'Goblin',hp:7,ac:15,note:'Attacco furtivo: si nasconde come azione bonus.'},
