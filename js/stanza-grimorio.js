@@ -263,6 +263,8 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
     stanza = Stanza.apri(codice, {
       stato: () => aggiornaScheda(),
       codiceOccupato: c => { localStorage.setItem(CHIAVE, c); r(); },
+      bussa: () => { msg = 'Un telefono sta entrando…'; aggiornaScheda(); },
+      bloccato: d => { msg = `Un telefono ha provato a entrare ma il collegamento diretto non parte (${d}). Di solito è il browser o la rete: prova ad aprire il Grimorio con Chrome.`; aggiornaScheda(); },
       entra: g => {
         if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; ultimoStato = ''; giocatoriAdAtelier(); if (S.partita && S.partita.id) mandaAtelier('partita-salva', { id: S.partita.id, nome: S.partita.nome }); mandaAtelier('chiedi', {}); ridisegna(); return; }
         msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); giocatoriAdAtelier(); manda(true);

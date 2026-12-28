@@ -1,1 +1,1 @@
-{"version":"1.4.15","novita":"Stanza: se un giocatore cambia personaggio quello di prima resta nel party; chi entra a partita avviata va subito in scena."}
+{"version":"1.4.15","novita":"Stanza: cambio personaggio senza perdere il PG, chi entra a partita avviata va in scena, codice che resta uguale se il Grimorio si ricarica, avviso se un telefono non riesce a collegarsi."}
