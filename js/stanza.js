@@ -7,7 +7,7 @@
    Il trasporto sta tutto qui dentro: domani si può cambiare (stanza Cloudflare, Nearby) senza toccare le app.
 
    Busta di ogni messaggio: { v: 1, tipo, dati, n, t }   (n = numero progressivo di chi manda)
-   Tipi in uso:  ciao (telefono → master: chi sono)  ·  benvenuto (master → telefono)  ·  tavolo (master → tutti: la mappa
+   Tipi in uso:  ciao (telefono → master: chi sono)  ·  benvenuto (master → telefono)  ·  diretto (stato: il master c'è ma il canale diretto non si apre) · tavolo (master → tutti: la mappa
    scheletrica come la vede quel giocatore)  ·  muovi (telefono → master)  ·  scheda (telefono → master: copia della scheda)
    Prove senza internet: ?peer=localhost:9000 usa un server PeerJS locale (npx peer --port 9000). */
 (function () {
@@ -15,11 +15,36 @@
   const LETTERE_C = 'BCDFGLMNPRSTVZ', LETTERE_V = 'AEIOU';
   const nuovoCodice = () => { const c = () => LETTERE_C[Math.floor(Math.random() * LETTERE_C.length)], v = () => LETTERE_V[Math.floor(Math.random() * LETTERE_V.length)]; return c() + v() + c() + v(); };
   const pulisci = c => String(c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  // Server per il collegamento diretto. Sulla stessa rete Wi-Fi i telefoni Android nascondono il proprio indirizzo
+  // (nomi .local) e molti router isolano i dispositivi: allora serve un server "di appoggio" (TURN) che passa i dati.
+  // TURN_FISSI: qui va il TURN con account proprio quando c'è (es. Cloudflare o Metered); in più, per le prove,
+  // localStorage 'stanza.turn' = JSON [{urls, username, credential}]. 'stanza.soloRelay' = '1' forza il passaggio dal TURN.
+  const TURN_FISSI = [];
+  const ICE_BASE = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+  ];
+  function configIce() {
+    let extra = []; try { extra = JSON.parse(localStorage.getItem('stanza.turn') || '[]'); if (!Array.isArray(extra)) extra = [extra]; } catch (e) { extra = []; }
+    const c = { iceServers: extra.concat(TURN_FISSI, ICE_BASE) };
+    if (localStorage.getItem('stanza.soloRelay') === '1') c.iceTransportPolicy = 'relay';
+    return c;
+  }
   function opzioniPeer() {
     const q = new URLSearchParams(location.search).get('peer') || localStorage.getItem('stanza.peer');
-    if (!q) return { debug: 0 };
+    if (!q) return { debug: 0, config: configIce() };
     const [host, port] = q.split(':');
-    return { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:' && host !== 'localhost', debug: 0 };
+    return { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:' && host !== 'localhost', debug: 0, config: configIce() };
+  }
+  // chi apre la stanza tiene sempre la stessa "chiave" col server: se l'app si ricarica (Android la chiude quando
+  // si passa a un'altra app, per esempio per mandare il codice), riprende lo stesso codice invece di vederselo occupato
+  // dalla sua vecchia sessione e cambiarlo di nascosto (i giocatori restavano fermi su "Collegamento…" col codice vecchio)
+  function chiave() { let t = null; try { t = localStorage.getItem('stanza.chiave'); } catch (e) {} if (!t) { t = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); try { localStorage.setItem('stanza.chiave', t); } catch (e) {} } return t; } // memoria piena: si va avanti senza
+  // com'è andato il tentativo di collegamento diretto (per il messaggio sul telefono)
+  function diagnosi(cc) {
+    const pc = cc && cc.peerConnection; if (!pc) return 'nessuna risposta dal master';
+    return 'ICE ' + pc.iceConnectionState + ', raccolta ' + pc.iceGatheringState;
   }
   const busta = (n, tipo, dati) => ({ v: 1, tipo, dati, n, t: Date.now() });
 
@@ -31,9 +56,12 @@
     const st = { codice, stato: 'apertura', giocatori: () => [...conn.values()].map(x => x.info) };
     const stato = s => { st.stato = s; f.stato && f.stato(s, st); };
     function avvia() {
-      peer = new Peer(PREFISSO + codice, opzioniPeer());
+      peer = new Peer(PREFISSO + codice, Object.assign(opzioniPeer(), { token: chiave() }));
       peer.on('open', () => { tentativi = 0; stato('aperta'); });
       peer.on('connection', c => {
+        // un telefono bussa: se il canale non si apre entro 15 s lo si dice anche a chi ha aperto la stanza
+        f.bussa && f.bussa(c.peer);
+        setTimeout(() => { if (!c.open && !chiusa) f.bloccato && f.bloccato(diagnosi(c)); }, 15000);
         c.on('data', m => {
           if (!m || m.v !== 1) return;
           if (m.tipo === 'ciao') {
@@ -78,7 +106,8 @@
     function avvia() {
       if (!peer || peer.destroyed) {
         peer = new Peer(opzioniPeer());
-        peer.on('open', collega);
+        const pp = peer, senzaServer = setTimeout(() => { if (peer === pp && !pp.open && !chiusa) { st.diagnosi = 'il server dei codici non risponde'; stato('diretto'); } }, 15000);
+        peer.on('open', () => { clearTimeout(senzaServer); collega(); });
         peer.on('error', e => {
           f.errore && f.errore(e);
           if (e.type === 'peer-unavailable') { stato('assente'); riprova(); return; }
@@ -91,7 +120,11 @@
       if (chiusa || (c && c.open)) return; // già dentro: niente seconda connessione (prima faceva un giro di riconnessioni)
       try { c && c.close(); } catch (x) {}
       const cc = c = peer.connect(PREFISSO + codice, { reliable: true });
-      cc.on('open', () => { if (c !== cc) return; tentativi = 0; cc.send(busta(++n, 'ciao', ciao())); });
+      // il master c'è (altrimenti arriva peer-unavailable) ma il canale diretto può non aprirsi mai, senza errori:
+      // dopo 15 s si chiude, si dice perché e si riprova (prima restava "Collegamento…" per sempre)
+      const attesa = setTimeout(() => { if (c !== cc || cc.open || chiusa) return; st.diagnosi = diagnosi(cc); c = null; try { cc.close(); } catch (x) {} stato('diretto'); riprova(); }, 15000);
+      cc.on('open', () => { clearTimeout(attesa); if (c !== cc) return; tentativi = 0; st.diagnosi = ''; cc.send(busta(++n, 'ciao', ciao())); });
+      cc.on('error', e => { f.errore && f.errore(e); });
       cc.on('data', m => {
         if (c !== cc || !m || m.v !== 1) return;
         if (m.tipo === 'benvenuto') { if (st.stato !== 'dentro') stato('dentro'); return; }
