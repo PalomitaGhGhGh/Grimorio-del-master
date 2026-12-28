@@ -37,6 +37,12 @@
     const [host, port] = q.split(':');
     return { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:' && host !== 'localhost', debug: 0, config: configIce() };
   }
+  // Strada di riserva: se il collegamento diretto non parte (Wi-Fi che blocca), i messaggi passano da un piccolo
+  // server ("relay", WebSocket). RELAY_FISSO = indirizzo del server quando c'è; per le prove localStorage 'stanza.relay'
+  // (es. ws://127.0.0.1:9100). Protocollo: /stanza/<CODICE>?ruolo=host&chiave=… oppure ?ruolo=ospite&id=…;
+  // ospite → {m}  ·  host → {a:id, m} | {chiudi:id}  ·  server → host {da:id, m} | {esce:id}  ·  server → ospite {m} | {assente:true}
+  const RELAY_FISSO = '';
+  function relayUrl() { let u = ''; try { u = localStorage.getItem('stanza.relay') || ''; } catch (e) {} return (u || RELAY_FISSO).replace(/\/+$/, ''); }
   // chi apre la stanza tiene sempre la stessa "chiave" col server: se l'app si ricarica (Android la chiude quando
   // si passa a un'altra app, per esempio per mandare il codice), riprende lo stesso codice invece di vederselo occupato
   // dalla sua vecchia sessione e cambiarlo di nascosto (i giocatori restavano fermi su "Collegamento…" col codice vecchio)
@@ -62,18 +68,8 @@
         // un telefono bussa: se il canale non si apre entro 15 s lo si dice anche a chi ha aperto la stanza
         f.bussa && f.bussa(c.peer);
         setTimeout(() => { if (!c.open && !chiusa) f.bloccato && f.bloccato(diagnosi(c)); }, 15000);
-        c.on('data', m => {
-          if (!m || m.v !== 1) return;
-          if (m.tipo === 'ciao') {
-            const info = Object.assign({}, m.dati, { id: m.dati && m.dati.id || c.peer });
-            const vecchia = conn.get(info.id); if (vecchia && vecchia.c !== c) try { vecchia.c.close(); } catch (e) {}
-            conn.set(info.id, { c, info }); c._id = info.id;
-            c.send(busta(++n, 'benvenuto', { codice }));
-            f.entra && f.entra(info, st); stato('aperta'); return;
-          }
-          if (c._id) f.messaggio && f.messaggio(m, conn.get(c._id).info, st);
-        });
-        c.on('close', () => { if (c._id && conn.get(c._id) && conn.get(c._id).c === c) { const info = conn.get(c._id).info; conn.delete(c._id); f.esce && f.esce(info, st); stato('aperta'); } });
+        c.on('data', m => ricevi(c, m, c.peer));
+        c.on('close', () => perso(c));
       });
       peer.on('error', e => {
         if (e.type === 'unavailable-id') { // codice già in uso da un'altra stanza: se ne sceglie un altro
@@ -84,33 +80,90 @@
       });
       peer.on('disconnected', () => { if (!chiusa) riprova(); });
     }
+    // messaggi in arrivo, dal canale diretto o dal relay (c ha open, send, close in tutti e due i casi)
+    function ricevi(c, m, idCanale) {
+      if (!m || m.v !== 1) return;
+      if (m.tipo === 'ciao') {
+        const info = Object.assign({}, m.dati, { id: m.dati && m.dati.id || idCanale });
+        const vecchia = conn.get(info.id); if (vecchia && vecchia.c !== c) try { vecchia.c.close(); } catch (e) {}
+        conn.set(info.id, { c, info }); c._id = info.id;
+        c.send(busta(++n, 'benvenuto', { codice }));
+        f.entra && f.entra(info, st); stato('aperta'); return;
+      }
+      if (c._id && conn.get(c._id)) f.messaggio && f.messaggio(m, conn.get(c._id).info, st);
+    }
+    function perso(c) { if (c._id && conn.get(c._id) && conn.get(c._id).c === c) { const info = conn.get(c._id).info; conn.delete(c._id); f.esce && f.esce(info, st); stato('aperta'); } }
+    // il relay: chi apre la stanza ci resta sempre agganciato, così i telefoni che non passano dal diretto entrano da lì
+    let ws = null; const viaServer = new Map(); // id sul relay → canale finto
+    function relay() {
+      const url = relayUrl(); if (!url || chiusa || typeof WebSocket === 'undefined') return;
+      try { ws = new WebSocket(`${url}/stanza/${codice}?ruolo=host&chiave=${encodeURIComponent(chiave())}`); } catch (e) { return; }
+      const w = ws;
+      w.onmessage = e => {
+        let x; try { x = JSON.parse(e.data); } catch (er) { return; }
+        if (x.esce) { const c = viaServer.get(x.esce); if (c) { viaServer.delete(x.esce); c.open = false; perso(c); } return; }
+        if (!x.da) return;
+        let c = viaServer.get(x.da);
+        if (!c) {
+          const id = x.da;
+          c = { open: true, viaServer: true, send: m => { if (w.readyState === 1) w.send(JSON.stringify({ a: id, m })); }, close: () => { c.open = false; viaServer.delete(id); if (w.readyState === 1) w.send(JSON.stringify({ chiudi: id })); } };
+          viaServer.set(id, c);
+        }
+        ricevi(c, x.m, 'srv-' + x.da);
+      };
+      w.onclose = e => {
+        for (const c of viaServer.values()) { c.open = false; perso(c); } viaServer.clear();
+        if (ws === w) ws = null;
+        if (!chiusa && e.code !== 4000) setTimeout(() => { if (!chiusa && !ws) relay(); }, 4000); // 4000 = un'altra copia della stanza ha preso il posto
+      };
+    }
     function riprova() {
       // il server di PeerJS serve solo a presentarsi: se cade, i giocatori già dentro restano collegati.
       // Si riaggancia in silenzio, senza cambiare lo stato (niente lampeggi nelle app).
       if (chiusa) return; if (!conn.size) stato('rete');
       setTimeout(() => { if (chiusa) return; try { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); else if (!peer || peer.destroyed) avvia(); } catch (e) { avvia(); } }, Math.min(15000, 2000 * ++tentativi));
     }
-    avvia();
+    avvia(); relay();
     st.invia = (id, tipo, dati) => { const x = conn.get(id); if (x && x.c.open) x.c.send(busta(++n, tipo, dati)); };
     st.inviaTutti = (tipo, datiPer) => { for (const [id, x] of conn) if (x.c.open) x.c.send(busta(++n, tipo, typeof datiPer === 'function' ? datiPer(x.info) : datiPer)); };
-    st.chiudi = () => { chiusa = true; try { peer && peer.destroy(); } catch (e) {} conn.clear(); stato('chiusa'); };
+    st.chiudi = () => { chiusa = true; try { peer && peer.destroy(); } catch (e) {} try { ws && ws.close(); } catch (e) {} conn.clear(); stato('chiusa'); };
     return st;
   }
 
   // ---------- Ospite (telefono del giocatore) ----------
   function entra(codice, ciao, f = {}) {
     codice = pulisci(codice);
-    let peer = null, c = null, n = 0, chiusa = false, tentativi = 0, timer = 0;
+    let peer = null, c = null, n = 0, chiusa = false, tentativi = 0, timer = 0, rws = null, usaServer = false;
     const st = { codice, stato: 'collegamento' };
     const stato = s => { st.stato = s; f.stato && f.stato(s, st); };
+    // messaggi dal master, da qualunque strada arrivino
+    function ricevi(canale, m) {
+      if (c !== canale || !m || m.v !== 1) return;
+      if (m.tipo === 'benvenuto') { st.via = canale.viaServer ? 'server' : 'diretto'; if (st.stato !== 'dentro') stato('dentro'); return; }
+      f.messaggio && f.messaggio(m, st);
+    }
+    // strada di riserva: se il diretto non parte si entra dal relay (e ci si resta finché si è nella stanza)
+    function viaRelay() {
+      const url = relayUrl(); if (!url || chiusa || typeof WebSocket === 'undefined') return false;
+      if (rws) return true;
+      usaServer = true;
+      const rid = Math.random().toString(36).slice(2, 10);
+      let w; try { w = rws = new WebSocket(`${url}/stanza/${codice}?ruolo=ospite&id=${rid}`); } catch (e) { rws = null; return false; }
+      const finto = { open: false, viaServer: true, send: m => { if (w.readyState === 1) w.send(JSON.stringify({ m })); }, close: () => { try { w.close(); } catch (e) {} } };
+      w.onopen = () => { if (chiusa) return; finto.open = true; if (c && c.open) { w.close(); return; } c = finto; tentativi = 0; finto.send(busta(++n, 'ciao', ciao())); };
+      w.onmessage = e => { let x; try { x = JSON.parse(e.data); } catch (er) { return; } if (x.assente) { stato('assente'); return; } ricevi(finto, x.m); };
+      w.onclose = () => { finto.open = false; if (rws === w) rws = null; if (c === finto) { c = null; if (!chiusa) { stato('rete'); riprova(); } } else if (!chiusa && !(c && c.open)) riprova(); };
+      return true;
+    }
     function avvia() {
+      if (usaServer && viaRelay()) return;
       if (!peer || peer.destroyed) {
         peer = new Peer(opzioniPeer());
-        const pp = peer, senzaServer = setTimeout(() => { if (peer === pp && !pp.open && !chiusa) { st.diagnosi = 'il server dei codici non risponde'; stato('diretto'); } }, 15000);
+        const pp = peer, senzaServer = setTimeout(() => { if (peer === pp && !pp.open && !chiusa) { st.diagnosi = 'il server dei codici non risponde'; if (!viaRelay()) stato('diretto'); } }, 15000);
         peer.on('open', () => { clearTimeout(senzaServer); collega(); });
         peer.on('error', e => {
           f.errore && f.errore(e);
-          if (e.type === 'peer-unavailable') { stato('assente'); riprova(); return; }
+          if (e.type === 'peer-unavailable') { if (viaRelay()) return; stato('assente'); riprova(); return; } // il master può essere solo sul relay
           if (!(c && c.open)) riprova(); // col canale aperto, un errore del server di presentazione non conta
         });
         peer.on('disconnected', () => { if (!(c && c.open)) riprova(); else setTimeout(() => { try { if (!chiusa && peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (x) {} }, 3000); });
@@ -122,21 +175,17 @@
       const cc = c = peer.connect(PREFISSO + codice, { reliable: true });
       // il master c'è (altrimenti arriva peer-unavailable) ma il canale diretto può non aprirsi mai, senza errori:
       // dopo 15 s si chiude, si dice perché e si riprova (prima restava "Collegamento…" per sempre)
-      const attesa = setTimeout(() => { if (c !== cc || cc.open || chiusa) return; st.diagnosi = diagnosi(cc); c = null; try { cc.close(); } catch (x) {} stato('diretto'); riprova(); }, 15000);
+      const attesa = setTimeout(() => { if (c !== cc || cc.open || chiusa) return; st.diagnosi = diagnosi(cc); c = null; try { cc.close(); } catch (x) {} if (viaRelay()) return; stato('diretto'); riprova(); }, relayUrl() ? 8000 : 15000);
       cc.on('open', () => { clearTimeout(attesa); if (c !== cc) return; tentativi = 0; st.diagnosi = ''; cc.send(busta(++n, 'ciao', ciao())); });
       cc.on('error', e => { f.errore && f.errore(e); });
-      cc.on('data', m => {
-        if (c !== cc || !m || m.v !== 1) return;
-        if (m.tipo === 'benvenuto') { if (st.stato !== 'dentro') stato('dentro'); return; }
-        f.messaggio && f.messaggio(m, st);
-      });
+      cc.on('data', m => ricevi(cc, m));
       // solo la connessione attuale conta: la chiusura di una vecchia non fa ripartire niente
       cc.on('close', () => { if (c !== cc || chiusa) return; c = null; stato('rete'); riprova(); });
     }
     function riprova() { if (chiusa) return; clearTimeout(timer); timer = setTimeout(avvia, Math.min(15000, 2000 * ++tentativi)); }
     avvia();
     st.invia = (tipo, dati) => { if (c && c.open) { c.send(busta(++n, tipo, dati)); return true; } return false; };
-    st.esci = () => { chiusa = true; clearTimeout(timer); try { c && c.close(); peer && peer.destroy(); } catch (e) {} stato('fuori'); };
+    st.esci = () => { chiusa = true; clearTimeout(timer); try { c && c.close(); rws && rws.close(); peer && peer.destroy(); } catch (e) {} stato('fuori'); };
     return st;
   }
 
