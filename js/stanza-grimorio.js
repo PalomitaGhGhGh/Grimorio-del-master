@@ -346,6 +346,23 @@ ${msg ? `<div class="sub stzm">${esc(msg)}</div>` : ''}</section>`;
   vCombat = function () { return (stanza ? vStanza() : '') + vC.apply(this, arguments); };
   r = function () { allinea(); const x = r0.apply(this, arguments); blocca(); if (stanza) manda(); return x; };
 
+  // I personaggi collegati da una Pergamena li muove solo il giocatore, dentro e fuori dallo scontro (FEDERICO 30/12).
+  // Il master muove creature, PNG e i personaggi creati a mano; un personaggio del telefono lo può solo collocare
+  // la prima volta, quando non è ancora sulla mappa.
+  const nomeN = s => String(s || '').toLowerCase().trim();
+  window.pgDelTelefono = (pid, nome) => S.pcs.some(p => (p.daTelefono || p.tel) && ((pid && p.id === pid) || (nome && nomeN(p.n) === nomeN(nome))));
+  if (typeof mapTap === 'function') {
+    const mt0 = mapTap;
+    mapTap = function (x, y) {
+      if (!(CAST && CAST.phase === 'aim') && !OBMODE) {
+        const occ = S.cs.find(c => c.x === x && c.y === y), sel = msel(), c = !occ && S.cs.find(z => z.id === sel);
+        const no = occ ? (occ.k === 'pc' && pgDelTelefono(occ.pid, occ.n) && occ) : (c && c.k === 'pc' && c.x != null && pgDelTelefono(c.pid, c.n) && c);
+        if (no) { MAPSEL = null; MAPMSG = no.n + ' lo muove il giocatore dal suo telefono.'; r(); return; }
+      }
+      return mt0.apply(this, arguments);
+    };
+  }
+
   // se la stanza era aperta (app ricaricata), si riapre con lo stesso codice: i telefoni rientrano da soli
   const vecchio = localStorage.getItem(CHIAVE); if (vecchio) apri(vecchio);
 })();
