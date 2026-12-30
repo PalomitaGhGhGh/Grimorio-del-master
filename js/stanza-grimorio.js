@@ -260,11 +260,12 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
   // ---------- Apri / chiudi ----------
   function apri(codice) {
     if (stanza) return;
+    if (Stanza.log) Stanza.log('Grimorio ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?'));
     stanza = Stanza.apri(codice, {
       stato: () => aggiornaScheda(),
       codiceOccupato: c => { localStorage.setItem(CHIAVE, c); r(); },
       bussa: () => { msg = 'Un telefono sta entrando…'; aggiornaScheda(); },
-      bloccato: d => { msg = `Un telefono ha provato a entrare ma il collegamento diretto non parte (${d}). Di solito è il browser o la rete: prova ad aprire il Grimorio con Chrome.`; aggiornaScheda(); },
+      bloccato: d => { msg = `Un telefono ha provato a entrare ma il collegamento diretto non parte (${d}): entra dal server di riserva. Se non arriva, tocca Registro e manda il testo.`; aggiornaScheda(); },
       entra: g => {
         if (g.ruolo === 'atelier') { msg = 'L’Atelier è collegato: la mappa della partita è la sua.'; ultimoStato = ''; giocatoriAdAtelier(); if (S.partita && S.partita.id) mandaAtelier('partita-salva', { id: S.partita.id, nome: S.partita.nome }); mandaAtelier('chiedi', {}); ridisegna(); return; }
         msg = (g.pg || g.nome || 'Un giocatore') + ' è nella stanza.'; ultimi.delete(g.id); svuotaCoda(g); aggiornaScheda(); giocatoriAdAtelier(); manda(true);
@@ -313,7 +314,7 @@ ${n ? `<div class="sub">${n} in attesa: arriveranno quando rientra nella stanza.
   function vStanza() {
     if (!stanza) return `<section class="card stz"><div class="stzt"><h2>Stanza dei giocatori</h2><button class="pri" onclick="stanzaApri()">Apri la stanza</button></div><div class="sub">I giocatori entrano dalla Pergamena con un codice: la loro scheda arriva nel Party e vedono la mappa sul telefono.</div></section>`;
     const G = giocatori();
-    return `<section class="card stz"><div class="stzt"><h2>Stanza <b class="stzc">${esc(stanza.codice)}</b></h2><button onclick="stanzaChiudi()">Chiudi</button></div>
+    return `<section class="card stz"><div class="stzt"><h2>Stanza <b class="stzc">${esc(stanza.codice)}</b></h2><span><button onclick="stanzaRegistro()">Registro</button> <button onclick="stanzaChiudi()">Chiudi</button></span></div>
 <div class="sub">${esc(STATI[stanza.stato] || stanza.stato)}${atelier() ? ' · <b>Atelier collegato</b>' : ' · l’Atelier entra con lo stesso codice (In gioco → Entra nel Grimorio)'} · ${G.length ? G.length + (G.length === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore: scrivete il codice nella Pergamena, scheda Tavolo'}</div>
 ${G.length ? `<div class="stzg">${G.map(g => { const p = pcDi(g); return `<span class="chip ${vecchia(g.versione) ? 'stzv' : ''}">${esc(p ? p.n : (g.pg || g.nome || 'Giocatore'))}${p ? ' · nel party' : ' · scheda in arrivo'}${vecchia(g.versione) ? ' · ⚠ Pergamena ' + esc(g.versione || 'vecchia') : ''}</span>`; }).join('')}</div>
 ${G.some(g => vecchia(g.versione)) ? `<div class="sub stzm">⚠ Chi ha la Pergamena più vecchia della ${PERG_MIN} non riceve danni, cure e condizioni: aggiorni l’app (Impostazioni → versione, oppure scarichi l’APK nuovo).</div>` : ''}
@@ -321,8 +322,22 @@ ${G.some(g => vecchia(g.versione)) ? `<div class="sub stzm">⚠ Chi ha la Pergam
 <div class="sub">${inCombattimento() ? 'In combattimento: i giocatori si muovono solo nel loro turno.' : 'Fuori combattimento: i giocatori si muovono liberi.'}</div>` : ''}
 ${msg ? `<div class="sub stzm">${esc(msg)}</div>` : ''}</section>`;
   }
+  // Registro del collegamento (js/stanza.js) in una finestra sopra l'app: si copia o si condivide
+  window.stanzaRegistro = () => {
+    const vecchio = document.getElementById('stzreg'); if (vecchio) vecchio.remove();
+    const t = Stanza.registro ? Stanza.registro() : '';
+    const d = document.createElement('div'); d.id = 'stzreg'; d.className = 'stzreg';
+    d.innerHTML = `<div class="card"><h2>Registro del collegamento</h2><div class="sub">Solo eventi tecnici, niente schede: mandalo a chi ti aiuta.</div><textarea readonly>${esc(t)}</textarea><div class="sub" id="stzregm"></div><div class="row"><button class="pri" id="stzregc">Condividi</button><button id="stzregk">Copia</button><button id="stzregs">Svuota</button><button id="stzregx">Chiudi</button></div></div>`;
+    document.body.appendChild(d);
+    const m = x => { document.getElementById('stzregm').textContent = x; };
+    const copia = async () => { try { await navigator.clipboard.writeText(Stanza.registro()); m('Registro copiato.'); } catch (e) { const a = d.querySelector('textarea'); a.focus(); a.select(); m('Tieni premuto il testo e copialo.'); } };
+    d.querySelector('#stzregk').onclick = copia;
+    d.querySelector('#stzregc').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: 'Registro stanza Grimorio', text: Stanza.registro() }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copia(); };
+    d.querySelector('#stzregs').onclick = () => { Stanza.svuotaRegistro(); d.remove(); };
+    d.querySelector('#stzregx').onclick = () => d.remove();
+  };
   const st = document.createElement('style');
-  st.textContent = '.stz .stzt{display:flex;align-items:center;justify-content:space-between;gap:8px}.stz .stzt h2{margin:0}.stzc{letter-spacing:.18em;color:var(--gold)}.stzg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stzm{margin-top:6px;font-style:italic}.stzv{border-color:var(--red);color:var(--red)}.stzadd{border:1px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:8px}.stzadd .row input{flex:1;min-width:0}.stz-pg details>:not(summary):not(.stzadd){pointer-events:none;opacity:.8}';
+  st.textContent = '.stzreg{position:fixed;inset:0;z-index:9999;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}.stzreg .card{max-width:640px;width:100%;max-height:90vh;overflow:auto}.stzreg textarea{width:100%;min-height:260px;font-size:12px;box-sizing:border-box}.stz .stzt{display:flex;align-items:center;justify-content:space-between;gap:8px}.stz .stzt h2{margin:0}.stzc{letter-spacing:.18em;color:var(--gold)}.stzg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.stzm{margin-top:6px;font-style:italic}.stzv{border-color:var(--red);color:var(--red)}.stzadd{border:1px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:8px}.stzadd .row input{flex:1;min-width:0}.stz-pg details>:not(summary):not(.stzadd){pointer-events:none;opacity:.8}';
   document.head.appendChild(st);
 
   // aggancio al Grimorio: scheda in cima a Party e Combattimento, e tavolo rimandato dopo ogni ridisegno
