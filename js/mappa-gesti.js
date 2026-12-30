@@ -47,6 +47,7 @@
       applica(box); box.scrollLeft = fx * Z - x; box.scrollTop = fy * Z - y; SX = box.scrollLeft; SY = box.scrollTop;
     };
     box.addEventListener('pointerdown', e => {
+      if (e.isPrimary) P.clear(); // dito nuovo = gesto nuovo: via le dita rimaste da un gesto interrotto
       P.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (P.size === 1) { blocca = false; tocco = { x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop, mosso: false }; }
       else { blocca = true; tocco = null; const [a, b] = [...P.values()]; pinza = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; }

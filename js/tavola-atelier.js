@@ -7,7 +7,10 @@
    Usa window.StanzaAtelier (js/stanza-grimorio.js). */
 (function () {
   if (typeof vMap !== 'function' || typeof r !== 'function') return;
-  let M = null, Z = 1, SEL = null, PORTA = null, INFO = '', SX = 0, SY = 0;
+  // vista: C = misura di una casella sullo schermo (px), OX/OY = dove sta l'angolo della mappa nella finestra.
+  // La tela è grande quanto la finestra (non quanto la mappa): con mappe grandi e zoom alto una tela intera supera
+  // i limiti del telefono e non si disegna più, per questo lo zoom con due dita sembrava non andare.
+  let M = null, C = 0, OX = 0, OY = 0, CHIAVE = '', SEL = null, PORTA = null, INFO = '';
   const COL = ['#efe3c2', '#9cc3d8', '#e3d6a6', '#8d8478', '#e2d1ad'];
   const segmenti = m => { const s = []; for (let i = 0; i < m.punti.length - 1; i++) s.push([m.punti[i], m.punti[i + 1]]); if (m.chiuso && m.punti.length > 2) s.push([m.punti[m.punti.length - 1], m.punti[0]]); return s; };
 
@@ -35,19 +38,23 @@ ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato
 
   function disegna() {
     const tela = document.getElementById('tatlc'), box = document.getElementById('tatl'); if (!tela || !box || !M) return;
-    const T = M, dpr = Math.min(devicePixelRatio || 1, 2);
-    const C = Math.max(16, Math.floor((box.clientWidth - 2) / T.w)) * Z, W = T.w * C, H = T.h * C;
-    tela.style.width = W + 'px'; tela.style.height = H + 'px'; tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr);
-    const g = tela.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); tela._c = C;
-    for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) {
+    const T = M, dpr = Math.min(devicePixelRatio || 1, 2), BW = Math.max(100, box.clientWidth), cf = BW / T.w;
+    const BH = Math.round(Math.max(160, Math.min(innerHeight * .62, T.h * Math.max(cf, 16))));
+    const chiave = [T.origine, T.w, T.h].join('|'); if (chiave !== CHIAVE || !C) { CHIAVE = chiave; C = Math.max(cf, 16); OX = 0; OY = 0; }
+    lim(BW, BH);
+    if (tela.width !== Math.round(BW * dpr) || tela.height !== Math.round(BH * dpr)) { tela.style.width = BW + 'px'; tela.style.height = BH + 'px'; tela.width = Math.round(BW * dpr); tela.height = Math.round(BH * dpr); }
+    const g = tela.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#120e0b'; g.fillRect(0, 0, tela.width, tela.height);
+    g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
+    const W = T.w * C, H = T.h * C, x0 = Math.max(0, Math.floor(-OX / C)), x1 = Math.min(T.w, Math.ceil((BW - OX) / C)), y0 = Math.max(0, Math.floor(-OY / C)), y1 = Math.min(T.h, Math.ceil((BH - OY) / C));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const k = +T.caselle[y * T.w + x] || 0;
       if (k === 9) { g.fillStyle = '#120e0b'; g.fillRect(x * C, y * C, C, C); continue; }
       g.fillStyle = COL[k] || COL[0]; g.fillRect(x * C, y * C, C, C);
       if (k === 2) { g.strokeStyle = '#b9a874'; g.lineWidth = 1; g.beginPath(); for (let q = -1; q < 2; q++) { g.moveTo(x * C + q * C / 2, y * C + C); g.lineTo(x * C + q * C / 2 + C, y * C); } g.stroke(); }
     }
     g.strokeStyle = 'rgba(60,45,30,.22)'; g.lineWidth = 1; g.beginPath();
-    for (let x = 0; x <= T.w; x++) { g.moveTo(x * C + .5, 0); g.lineTo(x * C + .5, H); }
-    for (let y = 0; y <= T.h; y++) { g.moveTo(0, y * C + .5); g.lineTo(W, y * C + .5); }
+    if (C >= 6) { for (let x = x0; x <= x1; x++) { g.moveTo(x * C + .5, y0 * C); g.lineTo(x * C + .5, y1 * C); }
+    for (let y = y0; y <= y1; y++) { g.moveTo(x0 * C, y * C + .5); g.lineTo(x1 * C, y * C + .5); } }
     g.stroke();
     for (const o of T.ostacoli || []) { g.fillStyle = 'rgba(90,82,72,.55)'; g.beginPath(); g.arc(o.x * C, o.y * C, Math.max(.25, o.r) * C, 0, 7); g.fill(); }
     for (const q of T.passaggi || []) {
@@ -83,10 +90,16 @@ ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato
       g.fillText(String(d.nome || '?').split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), cx, cy + 1); g.globalAlpha = 1;
     }
   }
+  // tiene la mappa dentro la finestra: se è più piccola sta al centro, se è più grande non lascia vuoti ai bordi
+  function lim(BW, BH) {
+    if (!M) return; const W = M.w * C, H = M.h * C;
+    OX = W <= BW ? (BW - W) / 2 : Math.min(0, Math.max(BW - W, OX));
+    OY = H <= BH ? (BH - H) / 2 : Math.min(0, Math.max(BH - H, OY));
+  }
   const msg = t => { INFO = t; const e = document.getElementById('tatlmsg'); if (e) e.textContent = t; };
   function tocca(e) {
     const tela = document.getElementById('tatlc'); if (!tela || !M) return;
-    const rc = tela.getBoundingClientRect(), C = tela._c, px = (e.clientX - rc.left) / C, py = (e.clientY - rc.top) / C, cx = Math.floor(px), cy = Math.floor(py), T = M;
+    const rc = tela.getBoundingClientRect(), px = (e.clientX - rc.left - OX) / C, py = (e.clientY - rc.top - OY) / C, cx = Math.floor(px), cy = Math.floor(py), T = M;
     // porte prima delle pedine: sono sottili e stanno sui bordi
     for (const m of T.muri || []) for (const [i, [a, b]] of segmenti(m).entries()) for (const q of (T.aperture || []).filter(q => q.muro === m.id && q.seg === i)) {
       if (q.tipo === 'arco' || q.tipo === 'finestra') continue;
@@ -116,25 +129,37 @@ ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato
   function gesti(box) {
     if (box._gesti) return; box._gesti = 1;
     const P = new Map(); let t0 = null, pz = null, ridis = 0;
+    const ancora = () => { if (!ridis) ridis = requestAnimationFrame(() => { ridis = 0; disegna(); }); };
     const zoomA = (k, cx, cy) => {
-      const r0 = box.getBoundingClientRect(), x = cx - r0.left, y = cy - r0.top, fx = (box.scrollLeft + x) / Z, fy = (box.scrollTop + y) / Z;
-      const z = Math.max(.5, Math.min(4, Z * k)); if (z === Z) return; Z = z;
-      if (!ridis) ridis = requestAnimationFrame(() => { ridis = 0; disegna(); box.scrollLeft = fx * Z - x; box.scrollTop = fy * Z - y; SX = box.scrollLeft; SY = box.scrollTop; });
+      if (!M) return; const r0 = box.getBoundingClientRect(), x = cx - r0.left, y = cy - r0.top, cf = box.clientWidth / M.w;
+      const c = Math.max(Math.min(cf, 16), Math.min(90, C * k)); if (c === C) return;
+      const mx = (x - OX) / C, my = (y - OY) / C; C = c; OX = x - mx * C; OY = y - my * C; ancora();
     };
-    box.addEventListener('pointerdown', e => { try { box.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (P.size === 1) t0 = { x: e.clientX, y: e.clientY, t: Date.now(), sl: box.scrollLeft, st: box.scrollTop, mosso: false }; else { t0 = null; const [a, b] = [...P.values()]; pz = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; } });
-    box.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (P.size >= 2 && pz) { const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1; zoomA(d / pz.d, (a.x + b.x) / 2, (a.y + b.y) / 2); pz.d = d; return; }
-      if (t0) { const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) + Math.abs(dy) > 8) t0.mosso = true; if (t0.mosso) { box.scrollLeft = t0.sl - dx; box.scrollTop = t0.st - dy; SX = box.scrollLeft; SY = box.scrollTop; } } });
+    box.addEventListener('pointerdown', e => {
+      if (e.isPrimary) P.clear(); // un dito nuovo = gesto nuovo: niente dita "rimaste" da un gesto interrotto
+      try { box.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (P.size === 1) t0 = { x: e.clientX, y: e.clientY, t: Date.now(), ox: OX, oy: OY, mosso: false };
+      else { t0 = null; const [a, b] = [...P.values()]; pz = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
+    });
+    box.addEventListener('pointermove', e => {
+      if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (P.size >= 2 && pz) {
+        const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        OX += mx - pz.mx; OY += my - pz.my; zoomA(d / pz.d, mx, my); pz.d = d; pz.mx = mx; pz.my = my; ancora(); return;
+      }
+      if (t0) { const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) + Math.abs(dy) > 8) t0.mosso = true; if (t0.mosso) { OX = t0.ox + dx; OY = t0.oy + dy; ancora(); } }
+    });
     const fine = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (t0 && !t0.mosso && e.type === 'pointerup' && Date.now() - t0.t < 600) tocca(e); if (P.size < 2) pz = null; if (!P.size) t0 = null; };
     box.addEventListener('pointerup', fine); box.addEventListener('pointercancel', fine);
     box.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomA(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
+    addEventListener('resize', ancora);
   }
-  function aggancia() { const box = document.getElementById('tatl'); if (!box || !M) return; gesti(box); disegna(); box.scrollLeft = SX; box.scrollTop = SY; }
+  function aggancia() { const box = document.getElementById('tatl'); if (!box || !M) return; gesti(box); disegna(); }
   const r0 = r;
   r = function () { const x = r0.apply(this, arguments); aggancia(); return x; };
   // nuova mappa dall'Atelier: se la scheda Combattimento è aperta, ridisegno (la prima volta tutta la pagina)
   window.TavolaAtelier = {
+    vista: () => ({ C, OX, OY }),
     aggiorna(d) {
       const prima = M; M = d;
       const sopra = x => JSON.stringify([x && x.origine, x && x.mappe, x && x.arrivo]);
