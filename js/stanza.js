@@ -54,6 +54,35 @@
   }
   const busta = (n, tipo, dati) => ({ v: 1, tipo, dati, n, t: Date.now() });
 
+  // ---------- Registro del collegamento ----------
+  // Solo eventi tecnici con l'orario (niente schede né contenuto dei messaggi), tenuti anche dopo un ricaricamento:
+  // dalle app si copia o si condivide per capire dove si ferma il collegamento su un telefono preciso.
+  const VERSIONE_STANZA = '4';
+  const REG = 'stanza.registro', MAX_REG = 400;
+  let registro = []; try { registro = JSON.parse(localStorage.getItem(REG) || '[]'); if (!Array.isArray(registro)) registro = []; } catch (e) { registro = []; }
+  let salvaReg = 0;
+  function log(t) {
+    const d = new Date(), o = n => String(n).padStart(2, '0');
+    registro.push(`${o(d.getDate())}/${o(d.getMonth() + 1)} ${o(d.getHours())}:${o(d.getMinutes())}:${o(d.getSeconds())} ${t}`);
+    if (registro.length > MAX_REG) registro = registro.slice(-MAX_REG);
+    clearTimeout(salvaReg); salvaReg = setTimeout(() => { try { localStorage.setItem(REG, JSON.stringify(registro)); } catch (e) {} }, 300);
+  }
+  function testoRegistro() {
+    const testa = [`Registro stanza (v${VERSIONE_STANZA}) · ${navigator.userAgent}`, `server di riserva: ${relayUrl() || 'nessuno'}${(() => { try { return localStorage.getItem('stanza.soloRelay') === '1' ? ' · soloRelay' : ''; } catch (e) { return ''; } })()}`];
+    return testa.concat(registro).join('\n');
+  }
+  // stati ICE del canale diretto: si segue la connessione appena PeerJS la crea
+  function seguiIce(cc, chi) {
+    let n = 0; const t = setInterval(() => {
+      const pc = cc.peerConnection; if (!pc && ++n < 40) return; clearInterval(t); if (!pc) { log(chi + ': nessuna connessione WebRTC creata'); return; }
+      log(`${chi}: ICE ${pc.iceConnectionState}, raccolta ${pc.iceGatheringState}`);
+      pc.addEventListener('iceconnectionstatechange', () => log(`${chi}: ICE ${pc.iceConnectionState}`));
+      pc.addEventListener('icegatheringstatechange', () => log(`${chi}: raccolta ${pc.iceGatheringState}`));
+      pc.addEventListener('icecandidate', e => { if (e.candidate) { const m = / typ (\w+)/.exec(e.candidate.candidate || ''); log(`${chi}: candidato ${m ? m[1] : '?'}${/\.local /.test(e.candidate.candidate || '') ? ' (.local)' : ''}`); } });
+      pc.addEventListener('icecandidateerror', e => log(`${chi}: errore candidato ${e.errorCode || ''} ${e.url || ''} ${e.errorText || ''}`.trim()));
+    }, 100);
+  }
+
   // ---------- Principale (Atelier del master) ----------
   function apri(codice, f = {}) {
     codice = pulisci(codice) || nuovoCodice();
@@ -62,16 +91,20 @@
     const st = { codice, stato: 'apertura', giocatori: () => [...conn.values()].map(x => x.info) };
     const stato = s => { st.stato = s; f.stato && f.stato(s, st); };
     function avvia() {
+      log(`master: apro la stanza ${codice}`);
       peer = new Peer(PREFISSO + codice, Object.assign(opzioniPeer(), { token: chiave() }));
-      peer.on('open', () => { tentativi = 0; stato('aperta'); });
+      peer.on('open', () => { tentativi = 0; log('master: registrato sul server dei codici'); stato('aperta'); });
       peer.on('connection', c => {
+        log('master: un telefono bussa (diretto)'); seguiIce(c, 'master');
+        c.on('open', () => log('master: canale diretto aperto'));
         // un telefono bussa: se il canale non si apre entro 15 s lo si dice anche a chi ha aperto la stanza
         f.bussa && f.bussa(c.peer);
-        setTimeout(() => { if (!c.open && !chiusa) f.bloccato && f.bloccato(diagnosi(c)); }, 15000);
+        setTimeout(() => { if (!c.open && !chiusa) { log('master: canale diretto non aperto dopo 15 s (' + diagnosi(c) + ')'); f.bloccato && f.bloccato(diagnosi(c)); } }, 15000);
         c.on('data', m => ricevi(c, m, c.peer));
         c.on('close', () => perso(c));
       });
       peer.on('error', e => {
+        log('master: errore ' + e.type);
         if (e.type === 'unavailable-id') { // codice già in uso da un'altra stanza: se ne sceglie un altro
           if (f.codiceOccupato) { try { peer.destroy(); } catch (x) {} codice = st.codice = nuovoCodice(); f.codiceOccupato(codice); avvia(); return; }
         }
@@ -84,6 +117,7 @@
     function ricevi(c, m, idCanale) {
       if (!m || m.v !== 1) return;
       if (m.tipo === 'ciao') {
+        log(`master: ciao da ${(m.dati && (m.dati.pg || m.dati.nome)) || 'un telefono'} (${c.viaServer ? 'server' : 'diretto'})`);
         const info = Object.assign({}, m.dati, { id: m.dati && m.dati.id || idCanale });
         const vecchia = conn.get(info.id); if (vecchia && vecchia.c !== c) try { vecchia.c.close(); } catch (e) {}
         conn.set(info.id, { c, info }); c._id = info.id;
@@ -97,11 +131,14 @@
     let ws = null; const viaServer = new Map(); // id sul relay → canale finto
     function relay() {
       const url = relayUrl(); if (!url || chiusa || typeof WebSocket === 'undefined') return;
-      try { ws = new WebSocket(`${url}/stanza/${codice}?ruolo=host&chiave=${encodeURIComponent(chiave())}`); } catch (e) { return; }
+      log('master: mi collego al server di riserva');
+      try { ws = new WebSocket(`${url}/stanza/${codice}?ruolo=host&chiave=${encodeURIComponent(chiave())}`); } catch (e) { log('master: server di riserva, errore ' + e.message); return; }
       const w = ws;
+      w.onopen = () => log('master: server di riserva collegato');
+      w.onerror = () => log('master: server di riserva, errore di rete');
       w.onmessage = e => {
         let x; try { x = JSON.parse(e.data); } catch (er) { return; }
-        if (x.esce) { const c = viaServer.get(x.esce); if (c) { viaServer.delete(x.esce); c.open = false; perso(c); } return; }
+        if (x.esce) { log('master: un telefono esce dal server'); const c = viaServer.get(x.esce); if (c) { viaServer.delete(x.esce); c.open = false; perso(c); } return; }
         if (!x.da) return;
         let c = viaServer.get(x.da);
         if (!c) {
@@ -112,6 +149,7 @@
         ricevi(c, x.m, 'srv-' + x.da);
       };
       w.onclose = e => {
+        log(`master: server di riserva chiuso (${e.code}${e.reason ? ' ' + e.reason : ''})`);
         for (const c of viaServer.values()) { c.open = false; perso(c); } viaServer.clear();
         if (ws === w) ws = null;
         if (!chiusa && e.code !== 4000) setTimeout(() => { if (!chiusa && !ws) relay(); }, 4000); // 4000 = un'altra copia della stanza ha preso il posto
@@ -139,29 +177,34 @@
     // messaggi dal master, da qualunque strada arrivino
     function ricevi(canale, m) {
       if (c !== canale || !m || m.v !== 1) return;
-      if (m.tipo === 'benvenuto') { st.via = canale.viaServer ? 'server' : 'diretto'; if (st.stato !== 'dentro') stato('dentro'); return; }
+      if (m.tipo === 'benvenuto') { if (st.stato !== 'dentro') log('telefono: dentro la stanza (' + (canale.viaServer ? 'server' : 'diretto') + ')'); st.via = canale.viaServer ? 'server' : 'diretto'; if (st.stato !== 'dentro') stato('dentro'); return; }
       f.messaggio && f.messaggio(m, st);
     }
     // strada di riserva: se il diretto non parte si entra dal relay (e ci si resta finché si è nella stanza)
     function viaRelay() {
       const url = relayUrl(); if (!url || chiusa || typeof WebSocket === 'undefined') return false;
       if (rws) return true;
-      usaServer = true;
       const rid = Math.random().toString(36).slice(2, 10);
-      let w; try { w = rws = new WebSocket(`${url}/stanza/${codice}?ruolo=ospite&id=${rid}`); } catch (e) { rws = null; return false; }
+      log('telefono: mi collego al server di riserva');
+      let w; try { w = rws = new WebSocket(`${url}/stanza/${codice}?ruolo=ospite&id=${rid}`); } catch (e) { log('telefono: server di riserva, errore ' + e.message); rws = null; return false; }
+      w.onerror = () => log('telefono: server di riserva, errore di rete');
       const finto = { open: false, viaServer: true, send: m => { if (w.readyState === 1) w.send(JSON.stringify({ m })); }, close: () => { try { w.close(); } catch (e) {} } };
-      w.onopen = () => { if (chiusa) return; finto.open = true; if (c && c.open) { w.close(); return; } c = finto; tentativi = 0; finto.send(busta(++n, 'ciao', ciao())); };
-      w.onmessage = e => { let x; try { x = JSON.parse(e.data); } catch (er) { return; } if (x.assente) { stato('assente'); return; } ricevi(finto, x.m); };
-      w.onclose = () => { finto.open = false; if (rws === w) rws = null; if (c === finto) { c = null; if (!chiusa) { stato('rete'); riprova(); } } else if (!chiusa && !(c && c.open)) riprova(); };
+      // aperto il server, si entra da lì anche se il diretto è ancora in prova: vince chi arriva prima
+      w.onopen = () => { if (chiusa) return; log('telefono: server di riserva collegato'); finto.open = true; if (c && c.open) { log('telefono: diretto già aperto, chiudo il server'); w.close(); return; } usaServer = true; c = finto; tentativi = 0; finto.send(busta(++n, 'ciao', ciao())); };
+      w.onmessage = e => { let x; try { x = JSON.parse(e.data); } catch (er) { return; } if (x.assente) { log('telefono: il server dice che il master non c’è'); usaServer = false; if (!(c && c.open && c !== finto)) stato('assente'); return; } ricevi(finto, x.m); };
+      w.onclose = e => { log(`telefono: server di riserva chiuso (${e.code}${e.reason ? ' ' + e.reason : ''})`); finto.open = false; if (rws === w) rws = null; if (c === finto) { c = null; if (!chiusa) { stato('rete'); riprova(); } } else if (!chiusa && !(c && c.open)) riprova(); };
       return true;
     }
     function avvia() {
       if (usaServer && viaRelay()) return;
+      viaRelay(); // il server di riserva parte insieme al diretto, non dopo che questo è fallito
       if (!peer || peer.destroyed) {
+        log(`telefono: entro nella stanza ${codice}`);
         peer = new Peer(opzioniPeer());
         const pp = peer, senzaServer = setTimeout(() => { if (peer === pp && !pp.open && !chiusa) { st.diagnosi = 'il server dei codici non risponde'; if (!viaRelay()) stato('diretto'); } }, 15000);
-        peer.on('open', () => { clearTimeout(senzaServer); collega(); });
+        peer.on('open', () => { clearTimeout(senzaServer); log('telefono: collegato al server dei codici'); collega(); });
         peer.on('error', e => {
+          log('telefono: errore ' + e.type);
           f.errore && f.errore(e);
           if (e.type === 'peer-unavailable') { if (viaRelay()) return; stato('assente'); riprova(); return; } // il master può essere solo sul relay
           if (!(c && c.open)) riprova(); // col canale aperto, un errore del server di presentazione non conta
@@ -172,11 +215,12 @@
     function collega() {
       if (chiusa || (c && c.open)) return; // già dentro: niente seconda connessione (prima faceva un giro di riconnessioni)
       try { c && c.close(); } catch (x) {}
-      const cc = c = peer.connect(PREFISSO + codice, { reliable: true });
+      log('telefono: provo il collegamento diretto');
+      const cc = c = peer.connect(PREFISSO + codice, { reliable: true }); seguiIce(cc, 'telefono');
       // il master c'è (altrimenti arriva peer-unavailable) ma il canale diretto può non aprirsi mai, senza errori:
       // dopo 15 s si chiude, si dice perché e si riprova (prima restava "Collegamento…" per sempre)
-      const attesa = setTimeout(() => { if (c !== cc || cc.open || chiusa) return; st.diagnosi = diagnosi(cc); c = null; try { cc.close(); } catch (x) {} if (viaRelay()) return; stato('diretto'); riprova(); }, relayUrl() ? 8000 : 15000);
-      cc.on('open', () => { clearTimeout(attesa); if (c !== cc) return; tentativi = 0; st.diagnosi = ''; cc.send(busta(++n, 'ciao', ciao())); });
+      const attesa = setTimeout(() => { if (c !== cc || cc.open || chiusa) return; st.diagnosi = diagnosi(cc); log('telefono: diretto non aperto (' + st.diagnosi + ')'); c = null; try { cc.close(); } catch (x) {} if (viaRelay()) return; stato('diretto'); riprova(); }, relayUrl() ? 8000 : 15000);
+      cc.on('open', () => { clearTimeout(attesa); log('telefono: canale diretto aperto'); if (c !== cc) return; tentativi = 0; st.diagnosi = ''; cc.send(busta(++n, 'ciao', ciao())); });
       cc.on('error', e => { f.errore && f.errore(e); });
       cc.on('data', m => ricevi(cc, m));
       // solo la connessione attuale conta: la chiusura di una vecchia non fa ripartire niente
@@ -189,5 +233,5 @@
     return st;
   }
 
-  window.Stanza = { apri, entra, nuovoCodice, pulisci };
+  window.Stanza = { apri, entra, nuovoCodice, pulisci, log, registro: testoRegistro, svuotaRegistro: () => { registro = []; try { localStorage.removeItem(REG); } catch (e) {} } };
 })();
