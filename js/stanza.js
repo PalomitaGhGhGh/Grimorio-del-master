@@ -41,7 +41,7 @@
   // server ("relay", WebSocket). RELAY_FISSO = indirizzo del server quando c'è; per le prove localStorage 'stanza.relay'
   // (es. ws://127.0.0.1:9100). Protocollo: /stanza/<CODICE>?ruolo=host&chiave=… oppure ?ruolo=ospite&id=…;
   // ospite → {m}  ·  host → {a:id, m} | {chiudi:id}  ·  server → host {da:id, m} | {esce:id}  ·  server → ospite {m} | {assente:true}
-  const RELAY_FISSO = '';
+  const RELAY_FISSO = 'wss://stanza-relay.wolve666.workers.dev';
   function relayUrl() { let u = ''; try { u = localStorage.getItem('stanza.relay') || ''; } catch (e) {} return (u || RELAY_FISSO).replace(/\/+$/, ''); }
   // chi apre la stanza tiene sempre la stessa "chiave" col server: se l'app si ricarica (Android la chiude quando
   // si passa a un'altra app, per esempio per mandare il codice), riprende lo stesso codice invece di vederselo occupato
