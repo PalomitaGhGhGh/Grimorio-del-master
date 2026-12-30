@@ -57,7 +57,7 @@
   // ---------- Registro del collegamento ----------
   // Solo eventi tecnici con l'orario (niente schede né contenuto dei messaggi), tenuti anche dopo un ricaricamento:
   // dalle app si copia o si condivide per capire dove si ferma il collegamento su un telefono preciso.
-  const VERSIONE_STANZA = '4';
+  const VERSIONE_STANZA = '5';
   const REG = 'stanza.registro', MAX_REG = 400;
   let registro = []; try { registro = JSON.parse(localStorage.getItem(REG) || '[]'); if (!Array.isArray(registro)) registro = []; } catch (e) { registro = []; }
   let salvaReg = 0;
@@ -85,6 +85,7 @@
 
   // ---------- Principale (Atelier del master) ----------
   function apri(codice, f = {}) {
+    const dato = !!pulisci(codice); let fissato = dato; // un codice già dato ai giocatori non si cambia più
     codice = pulisci(codice) || nuovoCodice();
     const conn = new Map(); // id telefono → { c, info }
     let peer = null, n = 0, chiusa = false, tentativi = 0;
@@ -93,7 +94,7 @@
     function avvia() {
       log(`master: apro la stanza ${codice}`);
       peer = new Peer(PREFISSO + codice, Object.assign(opzioniPeer(), { token: chiave() }));
-      peer.on('open', () => { tentativi = 0; log('master: registrato sul server dei codici'); stato('aperta'); });
+      peer.on('open', () => { tentativi = 0; fissato = true; log('master: registrato sul server dei codici'); stato('aperta'); });
       peer.on('connection', c => {
         log('master: un telefono bussa (diretto)'); seguiIce(c, 'master');
         c.on('open', () => log('master: canale diretto aperto'));
@@ -106,7 +107,10 @@
       peer.on('error', e => {
         log('master: errore ' + e.type);
         if (e.type === 'unavailable-id') { // codice già in uso da un'altra stanza: se ne sceglie un altro
-          if (f.codiceOccupato) { try { peer.destroy(); } catch (x) {} codice = st.codice = nuovoCodice(); f.codiceOccupato(codice); avvia(); return; }
+          // solo alla prima apertura di un codice nuovo se ne sceglie un altro; dopo, il codice resta (i giocatori
+          // lo conoscono e il server di riserva lo usa): prima a volte il Grimorio passava di nascosto a un secondo codice
+          if (!fissato && f.codiceOccupato) { try { peer.destroy(); } catch (x) {} codice = st.codice = nuovoCodice(); log('master: codice occupato, passo a ' + codice); f.codiceOccupato(codice); avvia(); return; }
+          log('master: codice ancora occupato sul server dei codici, riprovo con lo stesso'); try { peer.destroy(); } catch (x) {} setTimeout(() => { if (!chiusa) avvia(); }, 10000); return;
         }
         if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(e.type)) riprova();
         f.errore && f.errore(e);
@@ -133,10 +137,13 @@
       const url = relayUrl(); if (!url || chiusa || typeof WebSocket === 'undefined') return;
       log('master: mi collego al server di riserva');
       try { ws = new WebSocket(`${url}/stanza/${codice}?ruolo=host&chiave=${encodeURIComponent(chiave())}`); } catch (e) { log('master: server di riserva, errore ' + e.message); return; }
-      const w = ws;
-      w.onopen = () => log('master: server di riserva collegato');
+      const w = ws; let ultimo = Date.now(), batti = 0;
+      w.onopen = () => { fissato = true; log('master: server di riserva collegato'); ultimo = Date.now();
+        // battito: tiene viva la linea e se il server non risponde più per 70 s si richiude e si ricollega
+        batti = setInterval(() => { if (w.readyState !== 1) return; if (Date.now() - ultimo > 70000) { log('master: server di riserva muto, mi ricollego'); try { w.close(); } catch (e) {} return; } try { w.send('p'); } catch (e) {} }, 25000); };
       w.onerror = () => log('master: server di riserva, errore di rete');
       w.onmessage = e => {
+        ultimo = Date.now();
         let x; try { x = JSON.parse(e.data); } catch (er) { return; }
         if (x.esce) { log('master: un telefono esce dal server'); const c = viaServer.get(x.esce); if (c) { viaServer.delete(x.esce); c.open = false; perso(c); } return; }
         if (!x.da) return;
@@ -149,10 +156,10 @@
         ricevi(c, x.m, 'srv-' + x.da);
       };
       w.onclose = e => {
-        log(`master: server di riserva chiuso (${e.code}${e.reason ? ' ' + e.reason : ''})`);
+        log(`master: server di riserva chiuso (${e.code}${e.reason ? ' ' + e.reason : ''})`); clearInterval(batti);
         for (const c of viaServer.values()) { c.open = false; perso(c); } viaServer.clear();
         if (ws === w) ws = null;
-        if (!chiusa && e.code !== 4000) setTimeout(() => { if (!chiusa && !ws) relay(); }, 4000); // 4000 = un'altra copia della stanza ha preso il posto
+        if (!chiusa && e.code !== 4000) setTimeout(() => { if (!chiusa && !ws) relay(); }, 1500); // 4000 = un'altra copia della stanza ha preso il posto
       };
     }
     function riprova() {
@@ -162,9 +169,12 @@
       setTimeout(() => { if (chiusa) return; try { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); else if (!peer || peer.destroyed) avvia(); } catch (e) { avvia(); } }, Math.min(15000, 2000 * ++tentativi));
     }
     avvia(); relay();
+    // tornando in primo piano (schermo riacceso, app riaperta) si ricollega subito invece di aspettare
+    const sveglia = () => { if (document.visibilityState !== 'visible' || chiusa) return; if (!ws || ws.readyState > 1) { log('master: app di nuovo in primo piano, ricollego il server di riserva'); ws = null; relay(); } if (peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch (e) {} };
+    document.addEventListener('visibilitychange', sveglia);
     st.invia = (id, tipo, dati) => { const x = conn.get(id); if (x && x.c.open) x.c.send(busta(++n, tipo, dati)); };
     st.inviaTutti = (tipo, datiPer) => { for (const [id, x] of conn) if (x.c.open) x.c.send(busta(++n, tipo, typeof datiPer === 'function' ? datiPer(x.info) : datiPer)); };
-    st.chiudi = () => { chiusa = true; try { peer && peer.destroy(); } catch (e) {} try { ws && ws.close(); } catch (e) {} conn.clear(); stato('chiusa'); };
+    st.chiudi = () => { chiusa = true; document.removeEventListener('visibilitychange', sveglia); try { peer && peer.destroy(); } catch (e) {} try { ws && ws.close(); } catch (e) {} conn.clear(); stato('chiusa'); };
     return st;
   }
 
@@ -188,11 +198,15 @@
       log('telefono: mi collego al server di riserva');
       let w; try { w = rws = new WebSocket(`${url}/stanza/${codice}?ruolo=ospite&id=${rid}`); } catch (e) { log('telefono: server di riserva, errore ' + e.message); rws = null; return false; }
       w.onerror = () => log('telefono: server di riserva, errore di rete');
+      let ultimo = Date.now(), batti = 0;
       const finto = { open: false, viaServer: true, send: m => { if (w.readyState === 1) w.send(JSON.stringify({ m })); }, close: () => { try { w.close(); } catch (e) {} } };
       // aperto il server, si entra da lì anche se il diretto è ancora in prova: vince chi arriva prima
-      w.onopen = () => { if (chiusa) return; log('telefono: server di riserva collegato'); finto.open = true; if (c && c.open) { log('telefono: diretto già aperto, chiudo il server'); w.close(); return; } usaServer = true; c = finto; tentativi = 0; finto.send(busta(++n, 'ciao', ciao())); };
-      w.onmessage = e => { let x; try { x = JSON.parse(e.data); } catch (er) { return; } if (x.assente) { log('telefono: il server dice che il master non c’è'); usaServer = false; if (!(c && c.open && c !== finto)) stato('assente'); return; } ricevi(finto, x.m); };
-      w.onclose = e => { log(`telefono: server di riserva chiuso (${e.code}${e.reason ? ' ' + e.reason : ''})`); finto.open = false; if (rws === w) rws = null; if (c === finto) { c = null; if (!chiusa) { stato('rete'); riprova(); } } else if (!chiusa && !(c && c.open)) riprova(); };
+      w.onopen = () => { if (chiusa) return; log('telefono: server di riserva collegato'); finto.open = true; if (c && c.open) { log('telefono: diretto già aperto, chiudo il server'); w.close(); return; } usaServer = true; c = finto; tentativi = 0; finto.send(busta(++n, 'ciao', ciao()));
+        ultimo = Date.now(); batti = setInterval(() => { if (w.readyState !== 1) return; if (Date.now() - ultimo > 70000) { log('telefono: server di riserva muto, mi ricollego'); try { w.close(); } catch (e) {} return; } try { w.send('p'); } catch (e) {} }, 25000); };
+      w.onmessage = e => { ultimo = Date.now(); let x; try { x = JSON.parse(e.data); } catch (er) { return; }
+        // il master si è ricollegato al server: non sa più chi c'è, quindi ci si ripresenta
+        if (x.rientra) { if (c === finto) { log('telefono: il master è tornato sul server, mi ripresento'); finto.send(busta(++n, 'ciao', ciao())); } return; } if (x.assente) { log('telefono: il server dice che il master non c’è'); usaServer = false; if (!(c && c.open && c !== finto)) stato('assente'); return; } ricevi(finto, x.m); };
+      w.onclose = e => { log(`telefono: server di riserva chiuso (${e.code}${e.reason ? ' ' + e.reason : ''})`); clearInterval(batti); finto.open = false; if (e.code === 1006) tentativi = 0; if (rws === w) rws = null; if (c === finto) { c = null; if (!chiusa) { stato('rete'); riprova(); } } else if (!chiusa && !(c && c.open)) riprova(); };
       return true;
     }
     function avvia() {
@@ -228,8 +242,10 @@
     }
     function riprova() { if (chiusa) return; clearTimeout(timer); timer = setTimeout(avvia, Math.min(15000, 2000 * ++tentativi)); }
     avvia();
+    const sveglia = () => { if (document.visibilityState !== 'visible' || chiusa || (c && c.open)) return; log('telefono: app di nuovo in primo piano, mi ricollego'); clearTimeout(timer); tentativi = 0; avvia(); };
+    document.addEventListener('visibilitychange', sveglia);
     st.invia = (tipo, dati) => { if (c && c.open) { c.send(busta(++n, tipo, dati)); return true; } return false; };
-    st.esci = () => { chiusa = true; clearTimeout(timer); try { c && c.close(); rws && rws.close(); peer && peer.destroy(); } catch (e) {} stato('fuori'); };
+    st.esci = () => { chiusa = true; document.removeEventListener('visibilitychange', sveglia); clearTimeout(timer); try { c && c.close(); rws && rws.close(); peer && peer.destroy(); } catch (e) {} stato('fuori'); };
     return st;
   }
 

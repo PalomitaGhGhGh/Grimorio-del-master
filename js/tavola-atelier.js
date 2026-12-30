@@ -3,7 +3,7 @@
    disegnata come sulla Pergamena e con gli stessi gesti: un dito scorre, due dita zoom, il tocco è l'azione.
    Tocchi del master:
    - pedina: la seleziona; poi una casella: la pedina ci va (sull'Atelier, e da lì a tutti i telefoni)
-   - porta o passaggio segreto: il primo tocco la seleziona, poi ogni tocco la apre o la chiude (in giro)
+   - porta o passaggio segreto: un tocco la apre o la chiude (anche con lo zoom basso: si prende tutto il vano della porta)
    Usa window.StanzaAtelier (js/stanza-grimorio.js). */
 (function () {
   if (typeof vMap !== 'function' || typeof r !== 'function') return;
@@ -25,7 +25,7 @@
 ${(m.mappe || []).length > 1 ? `<div class="tatlmappe">${m.mappe.map(x => `<button class="${x.origine === m.origine ? 'on' : ''}" onclick="StanzaAtelier.manda('guarda',{origine:'${esc(x.origine)}'})">${esc(x.nome)}${x.eroi ? ` · ${x.eroi} ${x.eroi === 1 ? 'eroe' : 'eroi'}` : ''}</button>`).join('')}</div>` : ''}
 ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato in <b>${esc(m.arrivo.verso)}</b>. Porti tutto il gruppo?</span><button class="pri" onclick="StanzaAtelier.manda('porta-gruppo',{si:1})">Porta tutto il gruppo</button><button onclick="StanzaAtelier.manda('porta-gruppo',{})">Solo lui</button></div>` : ''}
 <div class="tatl" id="tatl"><canvas id="tatlc"></canvas></div>
-<div class="dmsg i" id="tatlmsg">${esc(INFO || 'Tocca una pedina e poi una casella per spostarla. Tocca una porta per selezionarla, poi ogni tocco la apre o la chiude.')}</div>
+<div class="dmsg i" id="tatlmsg">${esc(INFO || 'Tocca una pedina e poi una casella per spostarla. Tocca una porta per aprirla o chiuderla.')}</div>
 <div class="tatlleg"><span><i style="background:#2b6fb8"></i>Eroi</span><span><i style="background:#b23a2c"></i>Creature</span><span><i style="background:#8a4b1c"></i>Porta chiusa</span><span><i style="background:#5f9a3a"></i>Porta aperta</span><span><i style="background:#7d4fb0"></i>Passaggio segreto</span><span><i style="background:#1f6e80;border-radius:50%"></i>Passaggio</span><span><i style="background:#9cc3d8"></i>Acqua</span></div>
 <div class="row" style="margin-top:6px"><button onclick="StanzaAtelier.portaCreature()">Porta nello scontro le creature dell’Atelier</button></div>
 <div class="sub">${esc(m.nome || '')} · ${m.w}×${m.h} caselle · la mappa si cambia dall’Atelier (pedine, porte, luci, nebbia). Gli eroi si legano da soli per nome.</div></section>`;
@@ -91,10 +91,14 @@ ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato
     for (const m of T.muri || []) for (const [i, [a, b]] of segmenti(m).entries()) for (const q of (T.aperture || []).filter(q => q.muro === m.id && q.seg === i)) {
       if (q.tipo === 'arco' || q.tipo === 'finestra') continue;
       const x = a[0] + (b[0] - a[0]) * q.t, y = a[1] + (b[1] - a[1]) * q.t;
-      if (Math.hypot(px - x, py - y) < Math.max(.45, q.larghezza / 2)) {
+      // distanza dal vano della porta (un segmento lungo il muro), con un margine di almeno ~20 px sullo schermo:
+      // prima contava solo un cerchietto al centro, piccolissimo sul telefono, e servivano due tocchi
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, mezzo = Math.max(.3, (q.larghezza || 1) / 2);
+      const lungo = (px - x) * ux + (py - y) * uy, largo = (px - x) * -uy + (py - y) * ux, marg = Math.max(.35, 20 / C);
+      if (Math.abs(lungo) <= mezzo + marg * .5 && Math.abs(largo) <= marg) {
         const nome = q.tipo === 'segreta' ? 'Passaggio segreto' : 'Porta';
-        if (PORTA !== q.id) { PORTA = q.id; SEL = null; msg(`${nome} ${q.aperta ? 'aperta' : 'chiusa'}, selezionata: tocca di nuovo per ${q.aperta ? 'chiuderla' : 'aprirla'}.`); disegna(); return; }
-        q.aperta = !q.aperta; StanzaAtelier.porta(q.id, q.aperta); msg(`${nome} ${q.aperta ? 'aperta' : 'chiusa'}. Tocca ancora per ${q.aperta ? 'chiuderla' : 'aprirla'}.`); disegna(); return;
+        PORTA = q.id; SEL = null;
+        q.aperta = !q.aperta; StanzaAtelier.porta(q.id, q.aperta); msg(`${nome} ${q.aperta ? 'aperta' : 'chiusa'}${q.tipo === 'segreta' ? (q.aperta ? ': ora i giocatori la vedono' : ': torna nascosta ai giocatori') : ''}. Tocca ancora per ${q.aperta ? 'chiuderla' : 'aprirla'}.`); disegna(); return;
       }
     }
     PORTA = null;
