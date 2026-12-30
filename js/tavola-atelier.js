@@ -10,13 +10,14 @@
   // vista: C = misura di una casella sullo schermo (px), OX/OY = dove sta l'angolo della mappa nella finestra.
   // La tela è grande quanto la finestra (non quanto la mappa): con mappe grandi e zoom alto una tela intera supera
   // i limiti del telefono e non si disegna più, per questo lo zoom con due dita sembrava non andare.
-  let M = null, C = 0, OX = 0, OY = 0, CHIAVE = '', SEL = null, PORTA = null, INFO = '';
+  let M = null, C = 0, OX = 0, OY = 0, CHIAVE = '', SEL = null, POSA = null, PORTA = null, INFO = '';
   const COL = ['#efe3c2', '#9cc3d8', '#e3d6a6', '#8d8478', '#e2d1ad'];
   const segmenti = m => { const s = []; for (let i = 0; i < m.punti.length - 1; i++) s.push([m.punti[i], m.punti[i + 1]]); if (m.chiuso && m.punti.length > 2) s.push([m.punti[m.punti.length - 1], m.punti[0]]); return s; };
 
   const st = document.createElement('style');
   st.textContent = `#mapc .tatl{overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;max-height:62vh;border:1px solid #7b5b3b;border-radius:10px;background:#efe3c2}
 #mapc .tatl canvas{display:block;touch-action:none}#mapc .tatlleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;opacity:.85;margin-top:6px}
+#mapc .tatlposa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}#mapc .tatlposa span{font-size:13px;opacity:.85}#mapc .tatlposa button{padding:5px 10px;font-size:13px;border-color:#b23a2c}#mapc .tatlposa button.on{background:#d9a944;color:#2a2320}
 #mapc .tatlmappe{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#mapc .tatlmappe button{padding:5px 10px;font-size:13px}#mapc .tatlmappe button.on{background:#d9a944;color:#2a2320}
 #mapc .tatlarr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px 10px;border:2px solid #d9a944;border-radius:10px}#mapc .tatlarr span{flex:1 1 100%}
 #mapc .tatlleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}`;
@@ -27,11 +28,19 @@
     return `<section class="card mapc" id="mapc"><div class="mapt"><h2>Mappa dell’Atelier <small class="mg2zoom">un dito scorre · due dita zoom</small></h2></div>
 ${(m.mappe || []).length > 1 ? `<div class="tatlmappe">${m.mappe.map(x => `<button class="${x.origine === m.origine ? 'on' : ''}" onclick="StanzaAtelier.manda('guarda',{origine:'${esc(x.origine)}'})">${esc(x.nome)}${x.eroi ? ` · ${x.eroi} ${x.eroi === 1 ? 'eroe' : 'eroi'}` : ''}</button>`).join('')}</div>` : ''}
 ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato in <b>${esc(m.arrivo.verso)}</b>. Porti tutto il gruppo?</span><button class="pri" onclick="StanzaAtelier.manda('porta-gruppo',{si:1})">Porta tutto il gruppo</button><button onclick="StanzaAtelier.manda('porta-gruppo',{})">Solo lui</button></div>` : ''}
-<div class="tatl" id="tatl"><canvas id="tatlc"></canvas></div>
+${daPosare()}<div class="tatl" id="tatl"><canvas id="tatlc"></canvas></div>
 <div class="dmsg i" id="tatlmsg">${esc(INFO || 'Tocca una pedina e poi una casella per spostarla. Tocca una porta per aprirla o chiuderla.')}</div>
 <div class="tatlleg"><span><i style="background:#2b6fb8"></i>Eroi</span><span><i style="background:#b23a2c"></i>Creature</span><span><i style="background:#8a4b1c"></i>Porta chiusa</span><span><i style="background:#5f9a3a"></i>Porta aperta</span><span><i style="background:#7d4fb0"></i>Passaggio segreto</span><span><i style="background:#1f6e80;border-radius:50%"></i>Passaggio</span><span><i style="background:#9cc3d8"></i>Acqua</span></div>
 <div class="row" style="margin-top:6px"><button onclick="StanzaAtelier.portaCreature()">Porta nello scontro le creature dell’Atelier</button></div>
 <div class="sub">${esc(m.nome || '')} · ${m.w}×${m.h} caselle · la mappa si cambia dall’Atelier (pedine, porte, luci, nebbia). Gli eroi si legano da soli per nome.</div></section>`;
+  }
+  // Combattenti del Grimorio che non hanno ancora una pedina sull'Atelier (mostri schierati dalla Ricerca, PNG,
+  // personaggi fatti a mano): un tocco sul nome e poi sulla casella, e la pedina compare sull'Atelier e da lì ai
+  // telefoni che la vedono (sotto la nebbia o nascosta no). I personaggi delle Pergamene li mette il loro giocatore.
+  const senzaPedina = () => (typeof S !== 'undefined' ? S.cs : []).filter(c => !c.atl && !(c.k === 'pc' && window.pgDelTelefono && pgDelTelefono(c.pid, c.n)));
+  function daPosare() {
+    const l = senzaPedina(); if (!l.length) { POSA = null; return ''; }
+    return `<div class="tatlposa"><span>Da mettere sulla mappa:</span>${l.map(c => `<button class="${POSA === c.id ? 'on' : ''}" onclick="TavolaAtelier.posa('${esc(c.id)}')">${esc(c.n)}</button>`).join('')}</div>`;
   }
   const v0 = vMap;
   vMap = function () { M = window.StanzaAtelier && StanzaAtelier.collegato() ? StanzaAtelier.mappa() : null; return M ? vMapAtelier() : v0.apply(this, arguments); };
@@ -115,7 +124,17 @@ ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato
       }
     }
     PORTA = null;
+    if (POSA) {
+      const c = (S.cs || []).find(q => q.id === POSA); POSA = null;
+      if (c && cx >= 0 && cy >= 0 && cx < T.w && cy < T.h) {
+        const tipo = c.k === 'pc' ? 'giocatore' : c.k === 'np' || c.k === 'png' ? 'png' : 'creatura';
+        StanzaAtelier.manda('pedina-nuova', { nome: c.n, tipo, x: cx + (T.ox || 0), y: cy + (T.oy || 0) });
+        (T.pedine = T.pedine || []).push({ id: 'attesa-' + c.id, nome: c.n, tipo, x: cx, y: cy, taglia: 1 }); msg(`${c.n} messo sulla mappa.`); disegna(); return;
+      }
+      msg('Pedina non messa: tocca una casella dentro la mappa.'); r(); return;
+    }
     const ped = [...(T.pedine || [])].reverse().find(d => px >= d.x && py >= d.y && px < d.x + (d.taglia || 1) && py < d.y + (d.taglia || 1));
+    if (ped && ped.tipo === 'giocatore' && window.pgDelTelefono && pgDelTelefono((StanzaAtelier.combattente(ped.id) || {}).pid, ped.nome)) { SEL = null; msg(`${ped.nome} lo muove il giocatore dal suo telefono.`); disegna(); return; }
     if (ped) { const cb = StanzaAtelier.combattente(ped.id), pf = cb ? ` · ${cb.hp}/${cb.max} PF${cb.i != null ? ' · iniziativa ' + cb.i : ''}` : ' · non è nello scontro'; SEL = SEL === ped.id ? null : ped.id; msg(SEL ? `${ped.nome}${pf}${ped.nascosta ? ' (nascosta ai giocatori)' : ''}: tocca la casella dove spostarla.` : 'Pedina lasciata.'); disegna(); return; }
     if (SEL) {
       if (cx < 0 || cy < 0 || cx >= T.w || cy >= T.h) return;
@@ -160,6 +179,7 @@ ${m.arrivo ? `<div class="tatlarr"><span><b>${esc(m.arrivo.nome)}</b> è passato
   // nuova mappa dall'Atelier: se la scheda Combattimento è aperta, ridisegno (la prima volta tutta la pagina)
   window.TavolaAtelier = {
     vista: () => ({ C, OX, OY }),
+    posa(id) { POSA = POSA === id ? null : id; SEL = null; const c = POSA && S.cs.find(q => q.id === POSA); INFO = c ? `Tocca la casella dove mettere ${c.n}.` : ''; r(); },
     aggiorna(d) {
       const prima = M; M = d;
       const sopra = x => JSON.stringify([x && x.origine, x && x.mappe, x && x.arrivo]);
